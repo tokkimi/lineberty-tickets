@@ -110,7 +110,7 @@ function DisneyTicket() {
                 ) : <span />}
               </div>
               {screen === "tickets" ? (
-                <div className="flex gap-2 px-4 pb-3">
+                <div className="flex justify-center gap-2 px-4 pb-3">
                   <button type="button" className={`min-h-8 rounded-lg px-5 text-[14px] ${ticketTab === "cours" ? "bg-[#2b0d86]" : "bg-white/20"}`} onClick={() => setTicketTab("cours")}>En cours</button>
                   <button type="button" className={`min-h-8 rounded-lg px-5 text-[14px] ${ticketTab === "hist" ? "bg-[#2b0d86]" : "bg-white/20"}`} onClick={() => setTicketTab("hist")}>Historique</button>
                 </div>

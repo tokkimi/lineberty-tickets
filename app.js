@@ -39,6 +39,46 @@ function visitorSession() {
   try { return JSON.parse(sessionStorage.getItem('lb-user-session') || 'null'); } catch { return null; }
 }
 
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+}
+
+function profileIcon(kind) {
+  const icons = {
+    user: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Zm-8 8.2c.5-4 3.4-6.1 8-6.1s7.5 2.1 8 6.1v.8H4v-.8Z"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.4 3.4 5.4 3.4 9s-1 6.6-3.4 9c-2.4-2.4-3.4-5.4-3.4-9s1-6.6 3.4-9Z"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.2 3.6 3 1.2 1 3-2 1.8a14 14 0 0 0 5.2 5.2l1.8-2 3 1 1.2 3c.3.8-.1 1.7-.9 2.1-1.4.7-3.1.7-4.7 0a18.5 18.5 0 0 1-8.7-8.7c-.7-1.6-.7-3.3 0-4.7.4-.8 1.3-1.2 2.1-.9Z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m4 7 8 6 8-6"/></svg>',
+    flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M6 4h13l-2.5 4L19 12H6"/></svg>',
+  };
+  return icons[kind];
+}
+
+function profileRow(icon, label, value, extraClass = '') {
+  return '<div class="profile-row"><span class="profile-icon">' + profileIcon(icon) + '</span><span class="profile-label">' + label + '</span><span class="profile-value ' + extraClass + '">' + escapeHTML(value) + '</span></div>';
+}
+
+function drawProfile() {
+  const user = visitorSession()?.user;
+  if (!user) {
+    app.innerHTML = '<section class="profile-login"><h1>Connexion</h1><p>Connectez-vous pour retrouver votre profil et vos tickets.</p><form id="lb-login"><label>E-mail<input type="email" name="email" value="albaret@gmail.com" autocomplete="username" required></label><label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label><button class="action">Se connecter</button><p id="lb-login-error" role="alert"></p></form></section>';
+    return;
+  }
+  const isAlbaret = String(user.email || '').toLowerCase() === 'albaret@gmail.com';
+  const name = user.name || (isAlbaret ? 'ALBARET' : '');
+  const country = user.country || (isAlbaret ? '🇫🇷 +33' : '');
+  const phone = user.phone || (isAlbaret ? '06 82 43 60 09' : '');
+  app.innerHTML = '<section class="profile"><h1 class="profile-heading">Vos Informations</h1>' +
+    profileRow('user', 'Nom', name) + profileRow('globe', 'Code Pays', country) +
+    profileRow('phone', 'N° Téléphone', phone) + profileRow('mail', 'E-mail', user.email || '', 'profile-email') +
+    '<h2 class="profile-heading profile-subheading">Préférence utilisateur</h2>' +
+    '<div class="profile-row"><span class="profile-icon">' + profileIcon('flag') + '</span><span class="profile-label">Langue</span><span class="profile-value">Français <span class="profile-chevron">⌄</span></span></div>' +
+    '<h2 class="profile-heading profile-subheading">À propos</h2>' +
+    '<div class="profile-about"><a href="https://bit.ly/2XG1HGX">Conditions générales d\'utilisation</a><a href="https://www.lineberty.com/?open=privacy-policy">Politique de confidentialité</a><a href="https://www.lineberty.com/contact">Contactez-nous</a><a href="https://www.lineberty.com/">Notre site internet</a></div>' +
+    '<div class="profile-social" aria-label="Réseaux sociaux"><span>f</span><span>◎</span><span>▶</span><span>in</span></div><p class="profile-version">V.2.0.2</p>' +
+    '<button class="profile-logout" data-action="lb-logout">Se déconnecter</button><a class="profile-admin" href="#admin">Espace admin</a></section>';
+}
+
 function drawVisitorTickets(page, tickets) {
   const active = tickets.filter(ticket => ticket.status === 'active');
   const history = tickets.filter(ticket => ticket.status === 'history');
@@ -46,8 +86,8 @@ function drawVisitorTickets(page, tickets) {
   const phaseCopy = {
     blue: ['appointment', 'Vous avez un rendez-vous'],
     teal: ['near', 'Vous avez un rendez-vous'],
-    green: ['call', 'C’est votre tour'],
-    orange: ['hold', 'C’est votre tour'],
+    green: ['call', 'Vous avez un rendez-vous'],
+    orange: ['hold', 'Vous avez un rendez-vous'],
     valid: ['complete', 'Merci d’avoir utilisé notre service'],
   };
   const cards = rows.map(ticket => {
@@ -59,9 +99,10 @@ function drawVisitorTickets(page, tickets) {
     const appointment = new Date(ticket.appointment_at);
     const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeZone: 'Europe/Paris' }).format(appointment);
     const time = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short', timeZone: 'Europe/Paris' }).format(appointment);
-    return '<article class="lb-live-card"><div class="lb-live-head lb-' + ticket.phase + '"><b>' + ticket.place + '</b><p>' + ticket.queue + '</p><div class="lb-live-call">' + bellPicture(bell) + '<span>' + message + (['blue','teal'].includes(ticket.phase) ? '<br><strong>' + date + '<br>' + time + '</strong>' : '') + '</span></div></div><div class="lb-live-number">Ticket N°<strong>' + ticket.number + '</strong></div></article>';
+    const cancelAction = page === 'tickets' && ticket.status === 'active' ? '<div class="lb-ticket-actions"><button class="lb-cancel-trigger" data-action="lb-cancel-open" data-ticket-id="' + escapeHTML(ticket.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v7m4-7v7"/></svg><span>ANNULER</span></button></div><dialog class="lb-cancel-dialog"><h2>Annuler ce ticket ?</h2><div class="controls"><button class="secondary" data-action="lb-cancel-dismiss">Garder mon ticket</button><button class="action" data-action="lb-cancel-confirm" data-ticket-id="' + escapeHTML(ticket.id) + '">Confirmer l’annulation</button></div><p class="lb-cancel-error" role="alert"></p></dialog>' : '';
+    return '<article class="lb-live-card"><div class="lb-live-head lb-' + escapeHTML(ticket.phase) + '"><b>' + escapeHTML(ticket.place) + '</b><p>' + escapeHTML(ticket.queue) + '</p><div class="lb-live-separator"></div><div class="lb-live-call">' + bellPicture(bell) + '<span><span class="lb-live-message">' + message + '</span><strong>' + date + '<br>' + time + '</strong></span></div></div><div class="lb-live-number">Ticket N°<strong>' + escapeHTML(ticket.number) + '</strong></div>' + cancelAction + '</article>';
   }).join('');
-  app.innerHTML = '<section class="ticket-view"><h1>Mes tickets</h1><div class="ticket-tabs"><a href="#tickets"' + (page === 'tickets' ? ' aria-current="page"' : '') + '>En cours</a><a href="#historique"' + (page === 'historique' ? ' aria-current="page"' : '') + '>Historique</a></div>' + (cards || '<div class="empty-ticket"><p>' + (page === 'tickets' ? 'Vous n’avez aucun ticket en cours.' : 'Votre historique est vide.') + '</p></div>') + '<button class="secondary" data-action="lb-logout">Se déconnecter</button><p class="lb-sync" role="status">Mise à jour automatique</p></section>';
+  app.innerHTML = '<section class="ticket-view">' + (cards || '<div class="empty-ticket"><p>' + (page === 'tickets' ? 'Vous n’avez aucun ticket en cours.' : 'Votre historique est vide.') + '</p></div>') + '<p class="lb-sync sr-only" role="status">Mise à jour automatique</p></section>';
 }
 
 async function loadVisitorTickets(page) {
@@ -78,7 +119,7 @@ async function loadVisitorTickets(page) {
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Chargement des tickets impossible.');
   drawVisitorTickets(page, data.tickets || []);
-  if (page === 'tickets' && !visitorPoll) visitorPoll = window.setInterval(() => loadVisitorTickets('tickets').catch(() => {}), 2500);
+  if (page === 'tickets' && !visitorPoll) visitorPoll = window.setInterval(() => { if (!app.querySelector('.lb-cancel-dialog[open]')) loadVisitorTickets('tickets').catch(() => {}); }, 2500);
 }
 
 function drawAdminTickets(tickets = []) {
@@ -107,6 +148,12 @@ function dateValue() {
 function render(moveFocus = true) {
   const page = location.hash.slice(1) || 'home';
   document.body.dataset.page = page;
+  const ticketTabs = document.querySelector('#ticket-tabs');
+  ticketTabs.hidden = !['tickets', 'historique'].includes(page);
+  ticketTabs.querySelectorAll('a').forEach(link => {
+    if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
   document.querySelector('.back').href = '#' + ({ garage: 'lieux', parc: 'lieux', files: 'lieux', motif: garage ? 'garage' : 'files', creneau: 'motif', historique: 'tickets' }[page] || 'home');
   const navPage = page === 'historique' ? 'tickets' : ['home', 'garage', 'parc', 'files', 'motif', 'creneau'].includes(page) ? 'lieux' : page;
   document.querySelectorAll('nav a').forEach(link => {
@@ -142,7 +189,7 @@ function render(moveFocus = true) {
       '<span>Vous avez un rendez-vous<br><b>05/12/2026<br>09:27</b></span></div></div><div class="pass-number">Ticket de démonstration<strong>62</strong></div><button data-action="cancel-example">Annuler</button><dialog><h2>Annuler ce ticket de démonstration ?</h2><form method="dialog"><button>Conserver</button><button type="button" data-action="remove-example">Confirmer l’annulation</button></form></dialog></article>' +
       completedCard('Disneyland Paris','Pin Trading 28/11','128');
   } else if (page === 'profil') {
-    app.innerHTML = '<section class="profile"><h1 class="sr-only">Profil</h1><label>Nom<input autocomplete="name"></label><label>Indicatif<select><option>+33</option><option>+1</option></select></label><label>Téléphone<input type="tel" autocomplete="tel-national"></label><label>E-mail<input type="email" autocomplete="email"></label><p>Langue · Français</p><a href="https://bit.ly/2XG1HGX">Conditions générales</a><a href="https://www.lineberty.com/contact">Nous contacter</a><a href="https://www.lineberty.com/">Notre site web</a></section>';
+    drawProfile();
   } else if (page === 'tickets' || page === 'historique') {
     loadVisitorTickets(page).catch(() => { app.innerHTML = '<p role="alert">Impossible de charger les tickets. Réessaie.</p>'; });
   } else if (page === 'admin') {
@@ -171,11 +218,8 @@ function render(moveFocus = true) {
       '</div><dialog id="info"><h2></h2><p></p><form method="dialog"><button>Fermer</button></form></dialog>';
   }
   if (page === 'profil') {
-    const empty = app.querySelector('.empty-ticket');
-    if (empty) empty.remove();
-    app.insertAdjacentHTML('beforeend', '<article class="card"><p class="eyebrow">Relevé de démonstration · 10 décembre 2026</p><h2>Demo Logistique · Demo Mtag</h2><p>Ticket N° <strong>A01</strong></p><p>In progress · You are the next ones</p><small>État observé dans la session de test Lineberty. Copie statique, sans valeur de réservation.</small></article>');
+    // The live profile layout is rendered directly above.
   }
-  if (page === 'profil') app.insertAdjacentHTML('beforeend', '<a class="action" href="#admin">Administration des tickets</a>');
   if (page === 'files') {
     const card = app.querySelectorAll('.card')[1];
     if (card) {
@@ -249,7 +293,26 @@ app.addEventListener('click', event => {
     sessionStorage.removeItem('lb-user-session');
     if (visitorPoll) window.clearInterval(visitorPoll);
     visitorPoll = null;
-    loadVisitorTickets('tickets');
+    if (location.hash === '#profil') render();
+    else loadVisitorTickets('tickets');
+    return;
+  }
+  if (button.dataset.action === 'lb-cancel-open') {
+    button.closest('.lb-live-card').querySelector('.lb-cancel-dialog').showModal();
+    return;
+  }
+  if (button.dataset.action === 'lb-cancel-dismiss') {
+    button.closest('.lb-cancel-dialog').close();
+    return;
+  }
+  if (button.dataset.action === 'lb-cancel-confirm') {
+    const session = visitorSession();
+    const dialog = button.closest('.lb-cancel-dialog');
+    const error = dialog.querySelector('.lb-cancel-error');
+    button.disabled = true;
+    fetch('/api/tickets.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (session?.access_token || '') }, body: JSON.stringify({ id: button.dataset.ticketId, cancel: true }) })
+      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Annulation impossible.'); dialog.close(); await loadVisitorTickets('tickets'); })
+      .catch(reason => { button.disabled = false; if (error) error.textContent = reason.message; });
     return;
   }
   if (button.dataset.action === 'lb-admin-logout') {

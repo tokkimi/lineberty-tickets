@@ -15,43 +15,32 @@ export function TicketCard({ ticket, onCancel, onDelete }: { ticket: Ticket; onC
   const smiled = useValidatedSmile(ticket);
   const mood: Mood = ticket.phase === "green" || (ticket.phase === "valid" && !smiled) ? "ring" : ticket.phase === "teal" || smiled ? "smile" : "sleep";
   const showCancel = ticket.status === "active" && ticket.phase !== "valid";
-  const dated = ticket.phase === "blue" || ticket.phase === "teal";
   return (
-    <div className="mt-4">
+    <div className="mx-auto mt-4 w-[81%] max-w-[390px]">
       <article className="overflow-hidden rounded-2xl shadow-md">
-        <div className="px-4 pt-6 pb-5 text-white" style={{ background: COLORS[ticket.phase] ?? COLORS.blue }}>
+        <div className="h-[260px] px-4 pt-5 pb-4 text-white" style={{ background: COLORS[ticket.phase] ?? COLORS.blue }}>
           <h2 className="text-center text-[26px] font-medium text-white">{ticket.place}</h2>
           <p className="mt-1 text-center text-[20px]">{ticket.queue}</p>
-          <div className="mx-auto mt-4 h-px w-4/5 bg-white/85" />
-          <div className="mt-4 flex items-center justify-center gap-3">
+          <div className="mx-auto mt-3 h-px w-full bg-white/85" />
+          <div className="flex h-[132px] items-center justify-center gap-3">
             <Bell mood={mood} />
-            <div className="max-w-[180px] text-[16px] leading-snug">
-              {dated ? (
-                <>
-                  <p>Vous avez un<br />rendez-vous</p>
-                  <p className="mt-2 text-[20px] leading-tight font-medium">{ticket.date}<br />{ticket.time}</p>
-                </>
-              ) : null}
-              {ticket.phase === "orange" ? <p>C’est votre tour,<br />rendez-vous...</p> : null}
-              {ticket.phase === "green" ? (
-                <p>C’est votre tour,<br />rendez-vous à la<br /><span className="mt-1 block font-medium">{ticket.queue}</span></p>
-              ) : null}
-              {ticket.phase === "valid" && !smiled ? <p>Passage en<br />cours</p> : null}
-              {ticket.phase === "valid" && smiled ? <p>Merci d’avoir<br />utilisé notre<br />service</p> : null}
+            <div className="flex min-h-[104px] max-w-[180px] flex-1 flex-col items-center justify-center text-center text-[16px] leading-snug">
+              <p className="min-h-[42px] flex items-center justify-center">{ticket.phase === "valid" ? (smiled ? "Merci d’avoir utilisé notre service" : "Passage en cours") : "Vous avez un rendez-vous"}</p>
+              <p className="mt-2 text-[20px] leading-tight font-medium">{ticket.date}<br />{ticket.time}</p>
             </div>
           </div>
         </div>
-        <div className="bg-white px-4 py-5 text-center text-[#222]">
+        <div className="min-h-[258px] bg-white px-4 py-5 text-center text-[#222]">
           <p className="text-[18px] text-[#555]">Ticket N°</p>
           <p className="mt-1 text-[84px] leading-none font-medium tracking-tight">{ticket.number}</p>
         </div>
+        {showCancel && onCancel ? (
+          <button type="button" className="flex min-h-[60px] w-full items-center gap-2 border-t border-[#eee] bg-white px-[18px] text-left text-[15px] font-bold text-[#35118f]" onClick={onCancel}>
+            <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v7m4-7v7" /></svg>
+            ANNULER
+          </button>
+        ) : null}
       </article>
-      {showCancel && onCancel ? (
-        <button type="button" className="mt-4 flex min-h-11 items-center gap-2 px-1 text-[15px] font-medium text-[#5511EF]" onClick={onCancel}>
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13" /></svg>
-          ANNULER
-        </button>
-      ) : null}
       {onDelete ? (
         <button type="button" className="mt-1 flex min-h-11 items-center gap-2 px-1 text-[15px] font-medium text-[#b00020]" onClick={onDelete}>
           Supprimer

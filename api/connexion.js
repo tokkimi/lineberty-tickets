@@ -31,8 +31,24 @@ module.exports = async function connexion(req, res) {
       return res.status(503).json({ error: 'Connexion temporairement indisponible.' });
     }
     const session = await response.json();
+    let profile = {};
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+    if (serviceKey) {
+      try {
+        const profileUrl = new URL('/rest/v1/lb_profiles', url);
+        profileUrl.search = new URLSearchParams({ id: 'eq.' + session.user.id, select: 'name,phone,country' });
+        const profileResponse = await fetch(profileUrl, { headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey }, signal: AbortSignal.timeout(5000) });
+        if (profileResponse.ok) profile = (await profileResponse.json())[0] || {};
+      } catch { /* Profile details are optional; sign-in must still succeed. */ }
+    }
     return res.status(200).json({
-      user: { id: session.user.id, email: session.user.email },
+      user: {
+        id: session.user.id,
+        email: session.user.email,
+        name: profile.name || session.user.user_metadata?.name || '',
+        phone: profile.phone || session.user.user_metadata?.phone || '',
+        country: profile.country || session.user.user_metadata?.country || '',
+      },
       access_token: session.access_token,
       refresh_token: session.refresh_token,
     });
