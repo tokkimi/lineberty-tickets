@@ -57,8 +57,8 @@ function drawVisitorTickets(page, tickets) {
       message = 'Passage en cours';
     }
     const appointment = new Date(ticket.appointment_at);
-    const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short' }).format(appointment);
-    const time = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' }).format(appointment);
+    const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeZone: 'Europe/Paris' }).format(appointment);
+    const time = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short', timeZone: 'Europe/Paris' }).format(appointment);
     return '<article class="lb-live-card"><div class="lb-live-head lb-' + ticket.phase + '"><b>' + ticket.place + '</b><p>' + ticket.queue + '</p><div class="lb-live-call">' + bellPicture(bell) + '<span>' + message + (['blue','teal'].includes(ticket.phase) ? '<br><strong>' + date + '<br>' + time + '</strong>' : '') + '</span></div></div><div class="lb-live-number">Ticket N°<strong>' + ticket.number + '</strong></div></article>';
   }).join('');
   app.innerHTML = '<section class="ticket-view"><h1>Mes tickets</h1><div class="ticket-tabs"><a href="#tickets"' + (page === 'tickets' ? ' aria-current="page"' : '') + '>En cours</a><a href="#historique"' + (page === 'historique' ? ' aria-current="page"' : '') + '>Historique</a></div>' + (cards || '<div class="empty-ticket"><p>' + (page === 'tickets' ? 'Vous n’avez aucun ticket en cours.' : 'Votre historique est vide.') + '</p></div>') + '<button class="secondary" data-action="lb-logout">Se déconnecter</button><p class="lb-sync" role="status">Mise à jour automatique</p></section>';
