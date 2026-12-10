@@ -1,0 +1,11 @@
+[
+  {
+    "id": "albaret",
+    "name": "ALBARET",
+    "email": "albaret@gmail.com",
+    "phone": "06 82 43 60 09",
+    "country": "FR +33",
+    "password": "PinL074",
+    "also": ["camille.durand@mail.fr"]
+  }
+]
