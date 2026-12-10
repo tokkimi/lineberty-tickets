@@ -1,0 +1,502 @@
+[
+  {
+    "name": "Air Austral - Saint Denis",
+    "address": "Air Austral - Saint-Denis - Saint-Denis"
+  },
+  {
+    "name": "Air Austral - Saint Pierre",
+    "address": "Air Austral - Saint-Pierre - Saint-Denis"
+  },
+  {
+    "name": "Air France - Agences - démo",
+    "address": "39 rue beauregard - Paris"
+  },
+  {
+    "name": "Air France - Projet Bidding",
+    "address": "Air France - Tremblay-en-France"
+  },
+  {
+    "name": "Air France Abidjan",
+    "address": "ITC - IVOIRE TRADE CENTER - Abidjan"
+  },
+  {
+    "name": "Air France Brazzaville",
+    "address": "Avenue Amilcar Cabral - Brazzaville"
+  },
+  {
+    "name": "Air France Cayenne",
+    "address": "Rue du bois de fer ZI Larrivot MATOURY - Cayenne"
+  },
+  {
+    "name": "Air France Contact Planning",
+    "address": "aéroport Roissy CDG - Roissy-en-France"
+  },
+  {
+    "name": "Air France Dakar",
+    "address": "Air France - Dakar"
+  },
+  {
+    "name": "Air France Douala",
+    "address": "Bonanjo - Douala"
+  },
+  {
+    "name": "Air France Guadeloupe",
+    "address": "Parc d’Activités de la Jaille – BP2143 - JARRY"
+  },
+  {
+    "name": "Air France KLM Lagos",
+    "address": "Nigéria - Lagos"
+  },
+  {
+    "name": "Air France Libreville",
+    "address": "BP 2091 - Libreville"
+  },
+  {
+    "name": "Air France Luanda",
+    "address": "Av. 4 de Fevereiro 123 - Luanda"
+  },
+  {
+    "name": "Air France Papeete",
+    "address": "Rue Georges Lagarde - Papeete"
+  },
+  {
+    "name": "Air France PMS",
+    "address": "Air France Lounge 2E - Hall L - Roissy-en-France"
+  },
+  {
+    "name": "Air France PNC",
+    "address": "Air france-KLM - Tremblay-en-France"
+  },
+  {
+    "name": "Air France Saint Denis",
+    "address": "7 Avenue de la Victoire - Saint-Denis"
+  },
+  {
+    "name": "Air France Saint Pierre",
+    "address": "73 Rue Luc Lorion - Saint-Pierre"
+  },
+  {
+    "name": "Air France Yaoundé",
+    "address": "Nouvelle route Bastos - Yaoundé"
+  },
+  {
+    "name": "Animations zéro",
+    "address": "Avenue Foch - Paris"
+  },
+  {
+    "name": "Bastille",
+    "address": "13 rue de Charenton - Paris"
+  },
+  {
+    "name": "Boutique Service Interne",
+    "address": "2 rue Dieu - Paris"
+  },
+  {
+    "name": "Cardiologie",
+    "address": "9CWW+Q8G - Libreville"
+  },
+  {
+    "name": "Centre d'Appels DSEM",
+    "address": "83 Boulevard Vincent Auriol - Paris"
+  },
+  {
+    "name": "Cité des Sciences et de l'Industrie",
+    "address": "30, avenue Corentin-Cariou - Paris"
+  },
+  {
+    "name": "Consulat de la Côte d'Ivoire - Danemark",
+    "address": "Gersonsvej 8 - Hellerup"
+  },
+  {
+    "name": "Consulat Général Côte d'Ivoire",
+    "address": "19 Rue de la Pépinière - Paris"
+  },
+  {
+    "name": "Decathlon Rennes Chantepie",
+    "address": "3 Rue du Moulin - Chantepie"
+  },
+  {
+    "name": "Demo garage",
+    "address": "Paris - Paris"
+  },
+  {
+    "name": "Demo Logistique",
+    "address": "2 Rue Dieu - Paris"
+  },
+  {
+    "name": "Démo Universcience",
+    "address": "Universcience - Paris"
+  },
+  {
+    "name": "Disneyland Paris",
+    "address": "Boulevard du Parc - Serris/Coupvray"
+  },
+  {
+    "name": "EA Pneu La Roquette-sur-Siagne",
+    "address": "1540 Chem. de la Levade - La Roquette-sur-Siagne"
+  },
+  {
+    "name": "Frenchbee - Aéroport de Roland Garros",
+    "address": "Aéroport de La Réunion Roland-Garros - Sainte-Marie"
+  },
+  {
+    "name": "Frenchbee - Boutique Saint-Pierre",
+    "address": "22a Rue Francois de Mahy - Saint-Pierre"
+  },
+  {
+    "name": "Gare d'Annemasse",
+    "address": "SNCF - Ville-la-Grand"
+  },
+  {
+    "name": "Ginza Six",
+    "address": "10-1, Ginza 6-chome, Chuo-ku - Tokyo"
+  },
+  {
+    "name": "Gynécologie",
+    "address": "9CWW+Q8G - Libreville"
+  },
+  {
+    "name": "Helpline",
+    "address": "171 Avenue Georges Clemenceau - Nanterre"
+  },
+  {
+    "name": "Imagerie médicale",
+    "address": "9CWW+Q8G - Libreville"
+  },
+  {
+    "name": "INTERSPORT ARC 1800 LE CHARVET",
+    "address": "CC LE CHARVET - ARC 1800"
+  },
+  {
+    "name": "INTERSPORT ARC 1800 LES VILLARDS",
+    "address": "GALERIE DES VILLARDS ARCS1800 - ARC 1800"
+  },
+  {
+    "name": "INTERSPORT ARC 2000 FRONT DE NEIGE",
+    "address": "PLACE OLYMPIQUE FRONT DE NEIGE - ARC 2000"
+  },
+  {
+    "name": "INTERSPORT ARC 2000 PLACE HAUTE",
+    "address": "PLACE PATINOIRE - ARC 2000"
+  },
+  {
+    "name": "INTERSPORT ARC 2000 PRIO",
+    "address": "INTERSPORT - LES ARCS 2000 - Bourg-Saint-Maurice"
+  },
+  {
+    "name": "INTERSPORT FONT ROMEU TÉLÉCABINE",
+    "address": "61 AV EMMANUEL BROUSSE - FONT ROMEU"
+  },
+  {
+    "name": "INTERSPORT LES ANGLES",
+    "address": "AVENUE DE MONT LOUIS - LES ANGLES"
+  },
+  {
+    "name": "INTERSPORT LES ARCS 1950 (bear lodge)",
+    "address": "RESIDENCE LES CASCADES - ARC 1950"
+  },
+  {
+    "name": "INTERSPORT ORCIERES MERLETTE La télécabine",
+    "address": "256 Route Des Baniols - ORCIERES MERLETTE"
+  },
+  {
+    "name": "INTERSPORT PLAGNE CENTRE",
+    "address": "GALERIE DES ECRINS - LA PLAGNE CENTRE"
+  },
+  {
+    "name": "INTERSPORT PLAGNE SOLEIL",
+    "address": "VILLAGE DE PLAGNE SOLEIL - LA PLAGNE - PLAGNE SOLEIL"
+  },
+  {
+    "name": "INTERSPORT SAINT LARY SORTIE TÉLÉPHÉRIQUE",
+    "address": "SORTIE TÉLÉPHÉRIQUE - ROUTE DU PLA D'ADET - SAINT LARY SOULAN"
+  },
+  {
+    "name": "INTERSPORT SERRE CHEVALIER CHANTEMERLE",
+    "address": "SERRE CHEVALIER - CHANTEMERLE - SAINT CHAFFREY"
+  },
+  {
+    "name": "Intersport test",
+    "address": "test - Test"
+  },
+  {
+    "name": "Kiosque démo SPIE",
+    "address": "2 rue Dieu - Paris"
+  },
+  {
+    "name": "La Poste BGPN Aphelion – Atelier IT By DSEM",
+    "address": "62 rue Camille Desmoulins - Issy Les Moulineaux"
+  },
+  {
+    "name": "La Poste BIOME - Atelier IT By DSEM",
+    "address": "114 Av. Emile Zola - Paris"
+  },
+  {
+    "name": "La Poste CREC Dijon LBP - Atelier IT By DSEM",
+    "address": "5 Rue des Corroyeurs - Dijon"
+  },
+  {
+    "name": "La Poste démo",
+    "address": "2 rue Dieu - Paris"
+  },
+  {
+    "name": "La Poste DSIBA Toulouse - Atelier IT By DSEM",
+    "address": "16 Rue Gabriel Péri - Toulouse"
+  },
+  {
+    "name": "La Poste Gradignan – Atelier IT By DSEM",
+    "address": "Rue Jean Monnet - Gradignan"
+  },
+  {
+    "name": "La Poste ICV - Atelier IT By DSEM",
+    "address": "36 Rue du Général Leclerc - Issy-les-Moulineaux"
+  },
+  {
+    "name": "La Poste LBPCF - Atelier IT By DSEM",
+    "address": "110 Rue Ambroise Croizat - Saint-Denis"
+  },
+  {
+    "name": "La Poste Lemnys - Atelier IT By DSEM",
+    "address": "7 Rue du Colonel Pierre Avia - Issy-les-Moulineaux"
+  },
+  {
+    "name": "La Poste Maison de l’innovation Nantes - Atelier IT By DSEM",
+    "address": "11 Bd Général de Gaulle - Nantes"
+  },
+  {
+    "name": "La Poste Nantes Salon de l’innovation – Atelier IT Éphémère By DSEM",
+    "address": "166 Avenue Jean Jaures - Lyon"
+  },
+  {
+    "name": "La Poste Orléans - Atelier IT By DSEM",
+    "address": "634 Bd Duhamel du Monceau - Olivet"
+  },
+  {
+    "name": "La Poste Sèvres LBP – Atelier IT By DSEM",
+    "address": "11 Rue de Sèvres - Paris"
+  },
+  {
+    "name": "La Poste VLPR Bordeaux – Atelier IT By DSEM",
+    "address": "52 Rue Georges Bonnac - Bordeaux"
+  },
+  {
+    "name": "La Poste VLPR Lyon – Atelier IT By DSEM",
+    "address": "10 Pl. Antonin Poncet - Lyon"
+  },
+  {
+    "name": "La Poste VLPR Marseille – Atelier IT By DSEM",
+    "address": "1 Pl. de l'Hôtel des Postes - Marseille"
+  },
+  {
+    "name": "La Poste VLPR Montpellier – Atelier IT By DSEM",
+    "address": "1 rue Catalan - Montpellier"
+  },
+  {
+    "name": "La Poste VLPR Nantes – Atelier IT By DSEM",
+    "address": "4 rue du Président Edouard Herriot - Nantes"
+  },
+  {
+    "name": "La Poste VLPR Rennes – Atelier IT By DSEM",
+    "address": "27 Bd du Colombier - Rennes"
+  },
+  {
+    "name": "La Poste VLPR Toulouse - Atelier IT By DSEM",
+    "address": "5 Rue Charles Camichel - Toulouse"
+  },
+  {
+    "name": "Leroy Merlin Bois d'Arcy",
+    "address": "Avenue Fritz Lang - Bois-d'Arcy"
+  },
+  {
+    "name": "Leroy Merlin Bordeaux Lac",
+    "address": "Avenue des 40 Journaux - Bordeaux"
+  },
+  {
+    "name": "Leroy Merlin Bouliac",
+    "address": "18 Rue de la Gabarre - Bouliac"
+  },
+  {
+    "name": "Leroy Merlin Collégien",
+    "address": "Leroy Merlin Collegien - Marne-la-Vallée - Collégien"
+  },
+  {
+    "name": "Leroy Merlin Colomiers",
+    "address": "2 Rue Marie Curie - Colomiers"
+  },
+  {
+    "name": "Leroy Merlin Gennevilliers",
+    "address": "121 Avenue du Vieux Chemin de Saint-Denis - Gennevilliers"
+  },
+  {
+    "name": "Leroy Merlin Grand Parilly",
+    "address": "1 Rue Simone Veil - Vénissieux"
+  },
+  {
+    "name": "Leroy Merlin Ivry",
+    "address": "2 - 12 rue François Mitterrand - Ivry-sur-Seine"
+  },
+  {
+    "name": "Leroy Merlin La Vigie",
+    "address": "2 Rue Alfred Kastler - Ostwald"
+  },
+  {
+    "name": "Leroy Merlin Lesquin",
+    "address": "Leroy Merlin Lesquin - Lille - Lesquin"
+  },
+  {
+    "name": "Leroy Merlin Massy",
+    "address": "2 Rue de l'Aulnaye Dracourt - Massy"
+  },
+  {
+    "name": "Leroy Merlin Nanterre",
+    "address": "140 Rue de Sartrouville - Nanterre"
+  },
+  {
+    "name": "Leroy Merlin Nantes - Rezé",
+    "address": "5 Rue Ordronneau - Rezé"
+  },
+  {
+    "name": "Leroy Merlin Rosny",
+    "address": "7 rue De Lisbonne - Rosny-sous-Bois"
+  },
+  {
+    "name": "Leroy Merlin St-Ouen",
+    "address": "2 Boulevard Victor Hugo - Saint-Ouen"
+  },
+  {
+    "name": "Leroy Merlin Tourcoing",
+    "address": "Leroy Merlin Tourcoing - Neuville-en-Ferrain - Neuville-en-Ferrain"
+  },
+  {
+    "name": "Leroy Merlin Villeneuve-d'Ascq",
+    "address": "Rue de Versailles - Villeneuve-d'Ascq"
+  },
+  {
+    "name": "Leroy Merlin Vitry",
+    "address": "Leroy Merlin - Vitry-sur-Seine"
+  },
+  {
+    "name": "Lineberty",
+    "address": "Rue d'anjou - Paris"
+  },
+  {
+    "name": "Lineberty Atelier IT",
+    "address": "2 Rue Poissonnière - Paris"
+  },
+  {
+    "name": "Lineberty Lyon",
+    "address": "Hôtel de Ville de Lyon - Lyon"
+  },
+  {
+    "name": "Magasin (Démo)",
+    "address": "Brest - Brest"
+  },
+  {
+    "name": "Magasin Auchan",
+    "address": "2 rue Dieu - Paris"
+  },
+  {
+    "name": "Magasin démo",
+    "address": "2 rue Dieu - Paris"
+  },
+  {
+    "name": "Mazars - Tour Exaltis",
+    "address": "61 Rue Henri Regnault - Courbevoie"
+  },
+  {
+    "name": "Médical",
+    "address": "Paris - Paris"
+  },
+  {
+    "name": "Namba City",
+    "address": "Namba City Main Building - Osaka"
+  },
+  {
+    "name": "Namba Parks",
+    "address": "Namba Parks - Osaka"
+  },
+  {
+    "name": "PROXY URG",
+    "address": "71 Rue du Tour - Miribel"
+  },
+  {
+    "name": "SFR Carrefour Ste-Clotilde",
+    "address": "75, rue du karting - Sainte-Clotilde"
+  },
+  {
+    "name": "SFR Carrefour Ste-Suzanne",
+    "address": "Centre Commercial Grand-Est - Sainte Suzanne"
+  },
+  {
+    "name": "SFR E.Leclerc Les Terrasses",
+    "address": "1 Rue Scholastique Malet - Saint-Joseph"
+  },
+  {
+    "name": "SFR Le Port",
+    "address": "1 Route du Coeur Saignant - Le Port"
+  },
+  {
+    "name": "SFR Maréchal Leclerc",
+    "address": "100 Rue du Maréchal Leclerc - Saint-Denis"
+  },
+  {
+    "name": "SFR Saint-Leu",
+    "address": "104 Rue du General Lambert - Saint-Leu"
+  },
+  {
+    "name": "SFR Saint-Louis",
+    "address": "64 N1C - Saint-Louis"
+  },
+  {
+    "name": "SFR Saint-Paul",
+    "address": "39 Rue Marius et Ary Leblond - Saint Paul"
+  },
+  {
+    "name": "SFR Saint-Pierre",
+    "address": "41 Rue Désiré Barquisseau - Saint-Pierre"
+  },
+  {
+    "name": "SFR Sainte-Marie",
+    "address": "Centre Commercial E.Leclerc La Réserve Sainte-Marie - Sainte-Marie"
+  },
+  {
+    "name": "SFR St-Pierre Canabady",
+    "address": "L'effet Péi Saint-Pierre Canabady - Saint-Pierre"
+  },
+  {
+    "name": "SFR Tampon",
+    "address": "136 Rue Hubert Delisle - Le Tampon"
+  },
+  {
+    "name": "Sixt Guadeloupe",
+    "address": "Aéroport de Pointe-à-Pitre Le Raizet - Les Abymes"
+  },
+  {
+    "name": "SNCF Lyon Part Dieu",
+    "address": "5 place Charles Béraudier - Lyon"
+  },
+  {
+    "name": "Synlab Charentes",
+    "address": "154, rue de Saintes - ANGOULEME"
+  },
+  {
+    "name": "Transport Démo",
+    "address": "2 rue Dieu - Paris"
+  },
+  {
+    "name": "Transport Démo",
+    "address": "Rue du bus - Paris"
+  },
+  {
+    "name": "Urgence",
+    "address": "9CWW+Q8G - Libreville"
+  },
+  {
+    "name": "Vialis - Agence Colmar",
+    "address": "10 Rue des Bonnes Gens - Colmar"
+  },
+  {
+    "name": "VLPR Paris Brune By La Poste",
+    "address": "111 Boulevard Brune - Paris"
+  }
+]

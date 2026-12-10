@@ -11,11 +11,11 @@ Données et synchro
 - src/lib/tickets.server.ts + data/tickets.json : L074 et ticket 62
 - src/lib/ticket-sync.ts : lecture / écriture partagée
 - src/lib/visitor.ts + src/lib/account.server.ts + data/users.json : profil ALBARET
-- src/data/places.json : liste des lieux
+- src/data/places.json : liste des lieux (importé par demo.tsx)
 
 Style
-- src/styles.css : animations de la cloche. Recopier seulement les règles .lb et les keyframes.
+- src/styles.css : animations de la cloche (lb-swing, lb-talk, lb-zzz). Ne pas écraser tout le CSS du site : recopier seulement les règles .lb et les keyframes.
 
-Compte
+Compte visiteur déjà rempli
 - albaret@gmail.com / PinL074
-- Admin : AdminL074
+- Lien direct dans la démo : /lineberty/demo?acces=albaret

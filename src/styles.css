@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #1d1d1f;
+  --color-navy: #1d1d1f;
+  --color-indigo: #1d1d1f;
+  --color-paper: #ffffff;
+  --color-offer: #1d1d1f;
+  --color-line: rgba(0, 0, 0, 0.08);
+  --color-muted: #6e6e73;
+  --color-soft: #f5f5f7;
+  --font-sans: Inter, "Avenir Next", Arial, Helvetica, sans-serif;
+  --font-display: Inter, "Avenir Next", Arial, Helvetica, sans-serif;
+  --radius-shop: 0px;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    background: #f5f5f7;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.47;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) { cursor: pointer; }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--color-navy);
+  }
+}
+
+.lb { font-family: Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 16px; color: #000; }
+.lb h1, .lb h2, .lb h3, .lb h4 { font-family: Roboto, "Helvetica Neue", Arial, sans-serif; letter-spacing: normal; color: inherit; }
+.shop-btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #1d1d1f;
+  padding: 0 22px;
+  color: #fff;
+  font-size: 15px;
+}
+.glass {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+}
+.reveal { animation: rise 0.7s ease both; }
+.reveal-delay { animation-delay: 0.12s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes lb-swing {
+  0%, 62%, 100% { transform: rotate(0); }
+  70% { transform: rotate(14deg); }
+  78% { transform: rotate(-12deg); }
+  86% { transform: rotate(8deg); }
+  94% { transform: rotate(-4deg); }
+}
+.lb-ring { animation: lb-swing 2.2s ease-in-out infinite; transform-origin: 50% 12%; }
+.lb-waves::before,
+.lb-waves::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  width: 14px;
+  height: 14px;
+  border-top: 2px solid white;
+  border-right: 2px solid white;
+  border-radius: 0 16px 0 0;
+  opacity: 0;
+  animation: lb-wave 2.2s ease-in-out infinite;
+}
+.lb-waves::after { left: -2px; top: 4px; width: 20px; height: 20px; animation-delay: 0.15s; }
+@keyframes lb-wave {
+  0%, 60%, 100% { opacity: 0; }
+  72%, 90% { opacity: 1; }
+}
+.lb-zzz {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  color: white;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 700;
+  opacity: 0;
+  animation: lb-sleep 6s ease-in-out infinite;
+}
+@keyframes lb-sleep {
+  0%, 70%, 100% { opacity: 0; transform: translate(0, 6px); }
+  78%, 88% { opacity: 1; transform: translate(2px, -2px); }
+}
+.lb-talk .face-oh { opacity: 0; animation: lb-oh 3.2s ease-in-out infinite; }
+.lb-talk .face-smile { animation: lb-smile 3.2s ease-in-out infinite; }
+@keyframes lb-oh {
+  0%, 68%, 100% { opacity: 0; }
+  76%, 90% { opacity: 1; }
+}
+@keyframes lb-smile {
+  0%, 68%, 100% { opacity: 1; }
+  76%, 90% { opacity: 0; }
+}
