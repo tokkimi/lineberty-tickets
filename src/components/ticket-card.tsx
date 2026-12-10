@@ -5,7 +5,7 @@ const COLORS: Record<Phase, string> = {
   blue: "#4b16e6",
   teal: "#08c9a0",
   green: "#61d12d",
-  orange: "#f08a06",
+  orange: "#f08b06",
   valid: "#2c52f2",
 };
 
@@ -16,21 +16,21 @@ export function TicketCard({ ticket, onCancel, onDelete }: { ticket: Ticket; onC
   const mood: Mood = ticket.phase === "green" || (ticket.phase === "valid" && !smiled) ? "ring" : ticket.phase === "teal" || smiled ? "smile" : "sleep";
   const showCancel = ticket.status === "active" && ticket.phase !== "valid";
   return (
-    <div className="mx-auto mt-4 w-[81%] max-w-[390px]">
-      <article className="overflow-hidden rounded-2xl shadow-md">
-        <div className="h-[300px] px-4 pt-5 pb-4 text-white" style={{ background: COLORS[ticket.phase] ?? COLORS.blue }}>
+    <div className="mx-auto mt-[22px] mb-[40px] w-[81%] max-w-[390px]">
+      <article className="overflow-hidden rounded-[8px] shadow-md">
+        <div className="h-[300px] px-[18px] pt-[22px] pb-[22px] text-white" style={{ background: COLORS[ticket.phase] ?? COLORS.blue }}>
           <h2 className="text-center text-[20px] font-bold text-white">{ticket.place}</h2>
-          <p className="mt-1 text-center text-[17px]">{ticket.queue}</p>
-          <div className="mx-auto mt-3 h-px w-full bg-white/85" />
-          <div className="flex h-[132px] items-center justify-center gap-3">
+          <p className="mt-[5px] mb-[15px] text-center text-[17px]">{ticket.queue}</p>
+          <div className="mx-auto mb-[12px] h-px w-full bg-white/85" />
+          <div className="flex h-[132px] items-center justify-center gap-[10px]">
             <Bell mood={mood} />
-            <div className="flex min-h-[104px] max-w-[180px] flex-1 flex-col items-center justify-center text-center text-[16px] leading-snug">
+            <div className="flex min-h-[100px] max-w-[180px] flex-1 flex-col items-center justify-center text-center text-[16px] leading-snug">
               <p className="min-h-[42px] flex items-center justify-center">{ticket.phase === "valid" ? (smiled ? "Merci d’avoir utilisé notre service" : "Passage en cours") : "Vous avez un rendez-vous"}</p>
-              <p className="mt-2 text-[20px] leading-tight font-medium">{ticket.date}<br />{ticket.time}</p>
+              <p className="mt-2 text-[18px] leading-tight font-bold">{ticket.date}<br />{ticket.time}</p>
             </div>
           </div>
         </div>
-        <div className="min-h-[228px] bg-white px-4 pt-3 pb-4 text-center text-[#222]">
+        <div className="min-h-[208px] bg-white px-4 pt-3 pb-4 text-center text-[#222]">
           <p className="text-[18px] text-[#555]">Ticket N°</p>
           <p className="mt-1 text-[clamp(100px,32vw,140px)] leading-none font-medium tracking-tight">{ticket.number}</p>
         </div>
@@ -76,7 +76,7 @@ function Bell({ mood }: { mood: Mood }) {
   return (
     <picture aria-hidden="true">
       <source media="(prefers-reduced-motion: reduce)" srcSet={"/lineberty/bell_" + name + ".png"} />
-      <img src={"/lineberty/bell_" + name + ".gif"} alt="" className="h-[clamp(96px,30vw,120px)] w-[clamp(96px,30vw,120px)] flex-none object-contain" />
+      <img src={"/lineberty/bell_" + name + ".gif"} alt="" className="h-[clamp(100px,36vw,140px)] w-[clamp(100px,36vw,140px)] flex-none object-contain" />
     </picture>
   );
 }
