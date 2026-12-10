@@ -18,7 +18,7 @@ export function TicketCard({ ticket, onCancel, onDelete }: { ticket: Ticket; onC
   return (
     <div className="mx-auto mt-4 w-[81%] max-w-[390px]">
       <article className="overflow-hidden rounded-2xl shadow-md">
-        <div className="h-[290px] px-4 pt-5 pb-4 text-white" style={{ background: COLORS[ticket.phase] ?? COLORS.blue }}>
+        <div className="h-[300px] px-4 pt-5 pb-4 text-white" style={{ background: COLORS[ticket.phase] ?? COLORS.blue }}>
           <h2 className="text-center text-[26px] font-medium text-white">{ticket.place}</h2>
           <p className="mt-1 text-center text-[20px]">{ticket.queue}</p>
           <div className="mx-auto mt-3 h-px w-full bg-white/85" />
@@ -30,12 +30,12 @@ export function TicketCard({ ticket, onCancel, onDelete }: { ticket: Ticket; onC
             </div>
           </div>
         </div>
-        <div className="min-h-[205px] bg-white px-4 py-5 text-center text-[#222]">
+        <div className="min-h-[276px] bg-white px-4 py-5 text-center text-[#222]">
           <p className="text-[18px] text-[#555]">Ticket N°</p>
-          <p className="mt-1 text-[84px] leading-none font-medium tracking-tight">{ticket.number}</p>
+          <p className="mt-1 text-[clamp(100px,32vw,140px)] leading-none font-medium tracking-tight">{ticket.number}</p>
         </div>
         {showCancel && onCancel ? (
-          <button type="button" className="flex min-h-[60px] w-full items-center gap-2 border-t border-[#eee] bg-white px-[18px] text-left text-[15px] font-bold text-[#35118f]" onClick={onCancel}>
+          <button type="button" className="flex min-h-[52px] w-full items-center gap-2 border-t border-[#eee] bg-white px-[18px] text-left text-[15px] font-bold text-[#35118f]" onClick={onCancel}>
             <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v7m4-7v7" /></svg>
             ANNULER
           </button>
