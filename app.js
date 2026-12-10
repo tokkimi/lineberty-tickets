@@ -246,7 +246,9 @@ function readArchive() {
 }
 
 function bellPicture(state) {
-  return '<picture class="filmed-bell"><source media="(prefers-reduced-motion: reduce)" srcset="' + state + '.png"><img src="' + state + '.webp" alt=""></picture>';
+  const names = { appointment: 'sleep', near: 'happy', call: 'ring', hold: 'sleep', complete: 'happy' };
+  const bell = names[state] || 'sleep';
+  return '<picture class="filmed-bell"><source media="(prefers-reduced-motion: reduce)" srcset="/bell_' + bell + '.png"><img src="/bell_' + bell + '.gif" alt=""></picture>';
 }
 
 function completedCard(place, service, code) {

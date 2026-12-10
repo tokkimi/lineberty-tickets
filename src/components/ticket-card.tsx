@@ -72,38 +72,11 @@ function useValidatedSmile(ticket: Ticket) {
 }
 
 function Bell({ mood }: { mood: Mood }) {
-  const smiling = mood === "smile" || mood === "ring";
+  const name = mood === "ring" ? "ring" : mood === "smile" ? "happy" : "sleep";
   return (
-    <span className={`relative block h-[72px] w-[72px] ${mood === "ring" ? "lb-ring" : ""} ${mood === "smile" ? "lb-talk" : ""}`} aria-hidden>
-      {mood === "ring" ? <span className="lb-waves" /> : null}
-      {mood === "sleep" ? <span className="lb-zzz">z</span> : null}
-      <svg viewBox="0 0 64 64" className="h-[72px] w-[72px]">
-        <ellipse cx="32" cy="54" rx="12" ry="2.2" fill="white" opacity="0.55" />
-        <path d="M32 14a2 2 0 0 1 2 2v1.2a11 11 0 0 1 9 10.8V33l2.6 4.2H18.4L21 33v-5a11 11 0 0 1 9-10.8V16a2 2 0 0 1 2-2z" fill="none" stroke="white" strokeWidth="2.4" />
-        <circle cx="32" cy="40.5" r="2.2" fill="white" />
-        {smiling ? (
-          <>
-            <g className="face-smile">
-              <path d="M25 28c.5 1.4 1.3 2 2.2 2s1.7-.6 2.2-2" fill="none" stroke="white" strokeWidth="1.7" strokeLinecap="round" />
-              <path d="M34.6 28c.5 1.4 1.3 2 2.2 2s1.7-.6 2.2-2" fill="none" stroke="white" strokeWidth="1.7" strokeLinecap="round" />
-              <path d="M27 34c1.5 2 3 2.8 5 2.8s3.5-.8 5-2.8" fill="none" stroke="white" strokeWidth="1.7" strokeLinecap="round" />
-            </g>
-            {mood === "smile" ? (
-              <g className="face-oh">
-                <path d="M25 28.5c.6 1.2 1.4 1.6 2.2 1.6s1.6-.4 2.2-1.6" fill="none" stroke="white" strokeWidth="1.7" strokeLinecap="round" />
-                <path d="M34.6 28.5c.6 1.2 1.4 1.6 2.2 1.6s1.6-.4 2.2-1.6" fill="none" stroke="white" strokeWidth="1.7" strokeLinecap="round" />
-                <ellipse cx="32" cy="35" rx="2.3" ry="2.8" fill="white" />
-              </g>
-            ) : null}
-          </>
-        ) : (
-          <>
-            <circle cx="26.5" cy="29.5" r="1.35" fill="white" />
-            <circle cx="37.5" cy="29.5" r="1.35" fill="white" />
-            <ellipse cx="32" cy="34.8" rx="1.5" ry="1.9" fill="white" />
-          </>
-        )}
-      </svg>
-    </span>
+    <picture aria-hidden="true">
+      <source media="(prefers-reduced-motion: reduce)" srcSet={"/lineberty/bell_" + name + ".png"} />
+      <img src={"/lineberty/bell_" + name + ".gif"} alt="" className="h-[120px] w-[120px] object-contain" />
+    </picture>
   );
 }
