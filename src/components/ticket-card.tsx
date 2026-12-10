@@ -68,13 +68,15 @@ function useValidatedSmile(ticket: Ticket) {
       setSmile(false);
       return;
     }
-    const elapsed = Date.now() - (ticket.validatedAt ?? Date.now());
-    if (elapsed >= 1000) {
+    // Polling can deliver a fresh validation after the server's first second.
+    // Replay recent validations locally, but open older tickets already smiling.
+    const age = Date.now() - (ticket.validatedAt ?? 0);
+    if (age > 5000) {
       setSmile(true);
       return;
     }
     setSmile(false);
-    const id = window.setTimeout(() => setSmile(true), 1000 - elapsed);
+    const id = window.setTimeout(() => setSmile(true), 1000);
     return () => window.clearTimeout(id);
   }, [ticket.phase, ticket.validatedAt, ticket.key]);
   return smile;

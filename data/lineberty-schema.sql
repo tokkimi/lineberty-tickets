@@ -1,0 +1,51 @@
+BEGIN;
+
+CREATE TABLE IF NOT EXISTS public.lb_profiles (
+  id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  email text NOT NULL UNIQUE,
+  name text NOT NULL,
+  phone text NOT NULL DEFAULT '',
+  country text NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS public.lb_tickets (
+  id text PRIMARY KEY,
+  owner_id uuid NOT NULL REFERENCES public.lb_profiles(id) ON DELETE CASCADE,
+  number text NOT NULL,
+  place text NOT NULL,
+  queue text NOT NULL,
+  appointment_at timestamptz NOT NULL,
+  phase text NOT NULL CHECK (phase IN ('blue', 'teal', 'green', 'orange', 'valid')),
+  status text NOT NULL CHECK (status IN ('active', 'history')),
+  validated_at timestamptz,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.lb_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.lb_tickets ENABLE ROW LEVEL SECURITY;
+
+GRANT SELECT ON public.lb_profiles, public.lb_tickets TO authenticated;
+
+CREATE POLICY lb_profile_self_read ON public.lb_profiles
+  FOR SELECT TO authenticated USING (id = auth.uid());
+
+CREATE POLICY lb_ticket_self_read ON public.lb_tickets
+  FOR SELECT TO authenticated USING (owner_id = auth.uid());
+
+INSERT INTO public.lb_profiles (id, email, name, phone, country)
+VALUES ('ebdc03b7-130a-426c-a7d6-24e571042ff5', 'albaret@gmail.com', 'ALBARET', '06 82 43 60 09', '🇫🇷 +33')
+ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, phone = EXCLUDED.phone, country = EXCLUDED.country;
+
+INSERT INTO public.lb_tickets (id, owner_id, number, place, queue, appointment_at, phase, status)
+VALUES
+  ('l074', 'ebdc03b7-130a-426c-a7d6-24e571042ff5', 'L074', 'Disneyland Paris', 'Pin Trading 11/12', '2026-12-11T09:30:00+01:00', 'blue', 'active'),
+  ('t62', 'ebdc03b7-130a-426c-a7d6-24e571042ff5', '62', 'Disneyland Paris', 'Pin Trading 05/12', '2026-12-05T09:27:00+01:00', 'orange', 'history')
+ON CONFLICT (id) DO UPDATE SET owner_id = EXCLUDED.owner_id, phase = EXCLUDED.phase, status = EXCLUDED.status;
+
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.lb_tickets;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+COMMIT;

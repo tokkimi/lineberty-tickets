@@ -1,21 +1,7 @@
-Sources de la démo tickets Lineberty (11 décembre 2026).
-Ce n’est pas le site Vercel « mdp » (boutique de pins). À fusionner par-dessus, sans remplacer la home de la boutique.
+Le dépôt contient désormais les fichiers de production Vercel à la racine, les API Supabase dans api/, les animations et images nécessaires, ainsi que les sources React originales dans src/.
 
-Écrans
-- src/routes/lineberty/demo.tsx : accueil Lineberty, lieux, files, Mes tickets, profil ALBARET, bouton Se connecter
-- src/routes/lineberty/admin.tsx : admin des tickets (mot de passe AdminL074)
-- src/components/ticket-card.tsx : carte + couleurs + cloche (dort, sourit, sonne)
+Les pages publiques restent index.html et tickets.html. La connexion du visiteur passe par /api/connexion.js. Les tickets partagés et les changements administrateur passent par /api/tickets.js.
 
-Données et synchro
-- src/lib/tickets.ts : phases (bleu, bleu canard, vert, orange, validé)
-- src/lib/tickets.server.ts + data/tickets.json : L074 et ticket 62
-- src/lib/ticket-sync.ts : lecture / écriture partagée
-- src/lib/visitor.ts + src/lib/account.server.ts + data/users.json : profil ALBARET
-- src/data/places.json : liste des lieux (importé par demo.tsx)
+La base utilise public.lb_profiles et public.lb_tickets, avec RLS pour limiter la lecture des tickets à leur propriétaire. Le SQL de création et les données de départ sont dans data/lineberty-schema.sql.
 
-Style
-- src/styles.css : animations de la cloche (lb-swing, lb-talk, lb-zzz). Ne pas écraser tout le CSS du site : recopier seulement les règles .lb et les keyframes.
-
-Compte visiteur déjà rempli
-- albaret@gmail.com / PinL074
-- Lien direct dans la démo : /lineberty/demo?acces=albaret
+Déployer le dépôt depuis sa racine sur Vercel avec les variables d'environnement de l'intégration Supabase.
