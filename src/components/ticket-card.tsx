@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import type { Phase, Ticket } from "@/lib/tickets";
 
 const COLORS: Record<Phase, string> = {
-  blue: "#4a14e0",
-  teal: "#12ea9c",
-  green: "#66ea36",
+  blue: "#4b16e6",
+  teal: "#08c9a0",
+  green: "#61d12d",
   orange: "#f08a06",
-  valid: "#2a4ef0",
+  valid: "#2c52f2",
 };
 
 type Mood = "sleep" | "smile" | "ring";
@@ -19,8 +19,8 @@ export function TicketCard({ ticket, onCancel, onDelete }: { ticket: Ticket; onC
     <div className="mx-auto mt-4 w-[81%] max-w-[390px]">
       <article className="overflow-hidden rounded-2xl shadow-md">
         <div className="h-[300px] px-4 pt-5 pb-4 text-white" style={{ background: COLORS[ticket.phase] ?? COLORS.blue }}>
-          <h2 className="text-center text-[26px] font-medium text-white">{ticket.place}</h2>
-          <p className="mt-1 text-center text-[20px]">{ticket.queue}</p>
+          <h2 className="text-center text-[20px] font-bold text-white">{ticket.place}</h2>
+          <p className="mt-1 text-center text-[17px]">{ticket.queue}</p>
           <div className="mx-auto mt-3 h-px w-full bg-white/85" />
           <div className="flex h-[132px] items-center justify-center gap-3">
             <Bell mood={mood} />
@@ -30,7 +30,7 @@ export function TicketCard({ ticket, onCancel, onDelete }: { ticket: Ticket; onC
             </div>
           </div>
         </div>
-        <div className="min-h-[276px] bg-white px-4 py-5 text-center text-[#222]">
+        <div className="min-h-[228px] bg-white px-4 pt-3 pb-4 text-center text-[#222]">
           <p className="text-[18px] text-[#555]">Ticket N°</p>
           <p className="mt-1 text-[clamp(100px,32vw,140px)] leading-none font-medium tracking-tight">{ticket.number}</p>
         </div>
@@ -76,7 +76,7 @@ function Bell({ mood }: { mood: Mood }) {
   return (
     <picture aria-hidden="true">
       <source media="(prefers-reduced-motion: reduce)" srcSet={"/lineberty/bell_" + name + ".png"} />
-      <img src={"/lineberty/bell_" + name + ".gif"} alt="" className="h-[120px] w-[120px] object-contain" />
+      <img src={"/lineberty/bell_" + name + ".gif"} alt="" className="h-[clamp(96px,30vw,120px)] w-[clamp(96px,30vw,120px)] flex-none object-contain" />
     </picture>
   );
 }
