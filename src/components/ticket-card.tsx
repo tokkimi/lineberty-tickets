@@ -18,7 +18,7 @@ export function TicketCard({ ticket, onCancel, onDelete }: { ticket: Ticket; onC
   return (
     <div className="mx-auto mt-4 w-[81%] max-w-[390px]">
       <article className="overflow-hidden rounded-2xl shadow-md">
-        <div className="h-[260px] px-4 pt-5 pb-4 text-white" style={{ background: COLORS[ticket.phase] ?? COLORS.blue }}>
+        <div className="h-[290px] px-4 pt-5 pb-4 text-white" style={{ background: COLORS[ticket.phase] ?? COLORS.blue }}>
           <h2 className="text-center text-[26px] font-medium text-white">{ticket.place}</h2>
           <p className="mt-1 text-center text-[20px]">{ticket.queue}</p>
           <div className="mx-auto mt-3 h-px w-full bg-white/85" />
@@ -30,7 +30,7 @@ export function TicketCard({ ticket, onCancel, onDelete }: { ticket: Ticket; onC
             </div>
           </div>
         </div>
-        <div className="min-h-[258px] bg-white px-4 py-5 text-center text-[#222]">
+        <div className="min-h-[205px] bg-white px-4 py-5 text-center text-[#222]">
           <p className="text-[18px] text-[#555]">Ticket N°</p>
           <p className="mt-1 text-[84px] leading-none font-medium tracking-tight">{ticket.number}</p>
         </div>
