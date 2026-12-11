@@ -1,0 +1,5 @@
+{
+  "installCommand": "echo skip",
+  "buildCommand": "mkdir -p out && find . -mindepth 1 -maxdepth 1 ! -name out ! -name .git ! -name node_modules -exec cp -R {} out/ \\;",
+  "outputDirectory": "out"
+}
