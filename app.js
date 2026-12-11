@@ -86,8 +86,8 @@ function drawVisitorTickets(page, tickets) {
   const phaseCopy = {
     blue: ['appointment', 'Vous avez un rendez-vous'],
     teal: ['near', 'Vous avez un rendez-vous'],
-    green: ['call', 'Vous avez un rendez-vous'],
-    orange: ['hold', 'Vous avez un rendez-vous'],
+    green: ['call', 'C’est votre tour, rendez-vous…'],
+    orange: ['hold', 'C’est votre tour, rendez-vous…'],
     valid: ['complete', 'Merci d’avoir utilisé notre service'],
   };
   const cards = rows.map(ticket => {
@@ -100,8 +100,14 @@ function drawVisitorTickets(page, tickets) {
     const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeZone: 'Europe/Paris' }).format(appointment);
     const time = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short', timeZone: 'Europe/Paris' }).format(appointment);
     const cancelAction = page === 'tickets' && ticket.status === 'active' ? '<div class="lb-ticket-actions"><button class="lb-cancel-trigger" data-action="lb-cancel-open" data-ticket-id="' + escapeHTML(ticket.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v7m4-7v7"/></svg><span>ANNULER</span></button></div><dialog class="lb-cancel-dialog"><h2>Annuler ce ticket ?</h2><div class="controls"><button class="secondary" data-action="lb-cancel-dismiss">Garder mon ticket</button><button class="action" data-action="lb-cancel-confirm" data-ticket-id="' + escapeHTML(ticket.id) + '">Confirmer l’annulation</button></div><p class="lb-cancel-error" role="alert"></p></dialog>' : '';
-    const displayMessage = message === 'Vous avez un rendez-vous' ? 'Vous avez un<br>rendez-vous' : escapeHTML(message);
-    return '<article class="lb-live-card"><div class="lb-live-head lb-' + escapeHTML(ticket.phase) + '"><b>' + escapeHTML(ticket.place) + '</b><p>' + escapeHTML(ticket.queue) + '</p><div class="lb-live-separator"></div><div class="lb-live-call">' + bellPicture(bell) + '<span><span class="lb-live-message">' + displayMessage + '</span><strong>' + date + '<br>' + time + '</strong></span></div></div><div class="lb-live-number">Ticket N°<strong>' + escapeHTML(ticket.number) + '</strong></div>' + cancelAction + '</article>';
+    const displayMessage = message === 'Vous avez un rendez-vous'
+      ? 'Vous avez un<br>rendez-vous'
+      : message === 'C’est votre tour, rendez-vous…' ? 'C’est votre tour,<br>rendez-vous…'
+      : ticket.phase === 'valid' ? 'Merci d’avoir utilisé<br>notre service' : escapeHTML(message);
+    const bellHtml = page === 'tickets' && ticket.status === 'active' && ticket.phase !== 'valid'
+      ? '<button type="button" class="lb-bell-trigger" data-action="lb-validate-ticket" data-ticket-id="' + escapeHTML(ticket.id) + '" aria-label="Valider le ticket ' + escapeHTML(ticket.number) + '">' + bellPicture(bell) + '</button>'
+      : bellPicture(bell);
+    return '<article class="lb-live-card"><div class="lb-live-head lb-' + escapeHTML(ticket.phase) + '"><b>' + escapeHTML(ticket.place) + '</b><p>' + escapeHTML(ticket.queue) + '</p><div class="lb-live-separator"></div><div class="lb-live-call">' + bellHtml + '<span><span class="lb-live-message">' + displayMessage + '</span><strong>' + date + '<br>' + time + '</strong></span></div></div><div class="lb-live-number">Ticket N°<strong>' + escapeHTML(ticket.number) + '</strong></div>' + cancelAction + '</article>';
   }).join('');
   app.innerHTML = '<section class="ticket-view">' + (cards || '<div class="empty-ticket"><p>' + (page === 'tickets' ? 'Vous n’avez aucun ticket en cours.' : 'Votre historique est vide.') + '</p></div>') + '<p class="lb-sync sr-only" role="status">Mise à jour automatique</p></section>';
 }
@@ -279,6 +285,24 @@ function ticketMarkup() {
 app.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
+  if (button.dataset.action === 'lb-validate-ticket') {
+    const session = visitorSession();
+    button.disabled = true;
+    fetch('/api/tickets.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (session?.access_token || '') },
+      body: JSON.stringify({ id: button.dataset.ticketId, validate: true }),
+    }).then(async response => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Validation impossible.');
+      await loadVisitorTickets('tickets');
+    }).catch(error => {
+      button.disabled = false;
+      const status = app.querySelector('.lb-sync');
+      if (status) status.textContent = error.message;
+    });
+    return;
+  }
   if (button.dataset.action === 'lb-logout') {
     sessionStorage.removeItem('lb-user-session');
     if (visitorPoll) window.clearInterval(visitorPoll);

@@ -16,10 +16,14 @@ CREATE TABLE IF NOT EXISTS public.lb_tickets (
   queue text NOT NULL,
   appointment_at timestamptz NOT NULL,
   phase text NOT NULL CHECK (phase IN ('blue', 'teal', 'green', 'orange', 'valid')),
+  auto_phase boolean NOT NULL DEFAULT true,
   status text NOT NULL CHECK (status IN ('active', 'history')),
   validated_at timestamptz,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.lb_tickets
+  ADD COLUMN IF NOT EXISTS auto_phase boolean NOT NULL DEFAULT true;
 
 ALTER TABLE public.lb_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.lb_tickets ENABLE ROW LEVEL SECURITY;

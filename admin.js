@@ -9,11 +9,10 @@ const phaseLabels = {
   orange: 'Orange · cloche endormie',
   valid: 'Ticket validé',
 };
-let token = '';
 let users = [];
 let tickets = [];
-let products = [];
-let selectedProduct = '';
+let dashboardPoll = null;
+const normalizeSearch = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr-FR').trim();
 
 function say(message, error = false) {
   result.textContent = message;
@@ -24,10 +23,10 @@ async function adminApi(path, options = {}) {
   const response = await fetch(path, {
     ...options,
     headers: {
-      Authorization: 'Bearer ' + token,
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
       ...options.headers,
     },
+    credentials: 'same-origin',
     cache: 'no-store',
   });
   const data = response.status === 204 ? {} : await response.json();
@@ -79,12 +78,23 @@ function fillOwnerSelect(selectedId = '') {
 function renderTickets() {
   const list = byId('ticket-list');
   list.replaceChildren();
-  if (!tickets.length) {
-    list.textContent = 'Aucun ticket. Ajoute un ticket et associe-le à un profil.';
+  const query = normalizeSearch(byId('ticket-search').value);
+  const owners = new Map(users.map(user => [user.id, user]));
+  const filtered = tickets.filter(ticket => {
+    if (!query) return true;
+    const owner = owners.get(ticket.owner_id);
+    return normalizeSearch([
+      ticket.number, ticket.place, ticket.queue, ticket.phase, ticket.status,
+      owner?.name, owner?.email, owner?.phone, owner?.country,
+    ].join(' ')).includes(query);
+  });
+  if (!filtered.length) {
+    list.textContent = query || tickets.length
+      ? 'Aucun ticket ni utilisateur ne correspond à cette recherche.'
+      : 'Aucun ticket. Ajoute un ticket et associe-le à un profil.';
     return;
   }
-  const owners = new Map(users.map(user => [user.id, user]));
-  for (const ticket of tickets) {
+  for (const ticket of filtered) {
     const card = document.createElement('article');
     card.className = 'record ticket-record';
     const bell = document.createElement('button');
@@ -123,11 +133,15 @@ function renderTickets() {
 function renderUsers() {
   const list = byId('user-list');
   list.replaceChildren();
-  if (!users.length) {
-    list.textContent = 'Aucun profil utilisateur.';
+  const query = normalizeSearch(byId('user-search').value);
+  const filtered = users.filter(user => !query || normalizeSearch([
+    user.name, user.email, user.phone, user.country,
+  ].join(' ')).includes(query));
+  if (!filtered.length) {
+    list.textContent = users.length ? 'Aucun utilisateur ne correspond à cette recherche.' : 'Aucun profil utilisateur.';
     return;
   }
-  for (const user of users) {
+  for (const user of filtered) {
     const card = document.createElement('article');
     card.className = 'record user-record';
     const detail = document.createElement('div');
@@ -158,6 +172,8 @@ function openTicketEditor(ticket) {
   form.elements.place.value = ticket?.place || 'Disneyland Paris';
   form.elements.queue.value = ticket?.queue || '';
   form.elements.phase.value = ticket?.phase || 'blue';
+  form.elements.auto_phase.checked = ticket ? ticket.auto_phase !== false : true;
+  form.elements.phase.disabled = form.elements.auto_phase.checked;
   form.elements.status.value = ticket?.status || 'active';
   if (ticket) setTicketDateFields(form, ticket.appointment_at);
   else {
@@ -186,8 +202,8 @@ function openUserEditor(user) {
   form.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-async function loadDashboard() {
-  say('Chargement des profils et des tickets…');
+async function loadDashboard(quiet = false) {
+  if (!quiet) say('Chargement des profils et des tickets…');
   const [userData, ticketData] = await Promise.all([
     adminApi('/api/admin-users.js'),
     adminApi('/api/admin-tickets.js'),
@@ -196,22 +212,33 @@ async function loadDashboard() {
   tickets = ticketData.tickets || [];
   renderUsers();
   renderTickets();
-  say(`${users.length} profil${users.length === 1 ? '' : 's'} · ${tickets.length} ticket${tickets.length === 1 ? '' : 's'}`);
+  if (!quiet) say(`${users.length} profil${users.length === 1 ? '' : 's'} · ${tickets.length} ticket${tickets.length === 1 ? '' : 's'}`);
+}
+
+function startDashboardPolling() {
+  if (dashboardPoll) window.clearInterval(dashboardPoll);
+  dashboardPoll = window.setInterval(() => {
+    if (byId('desk').hidden || !byId('ticket-editor').hidden || !byId('user-editor').hidden) return;
+    loadDashboard(true).catch(() => {});
+  }, 2500);
 }
 
 login.onsubmit = async event => {
   event.preventDefault();
   try {
-    const session = await catalogRequest('/auth/v1/token?grant_type=password', {
-      method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(login))),
+    const response = await fetch('/api/admin-session.js', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin', cache: 'no-store',
+      body: JSON.stringify(Object.fromEntries(new FormData(login))),
     });
-    if (session.user.app_metadata?.catalog_role !== 'admin') throw new Error('Ce compte ne possède pas de droits d’administration.');
-    token = session.access_token;
+    const session = await response.json();
+    if (!response.ok) throw new Error(session.error || 'Mot de passe administrateur incorrect.');
     byId('entry').hidden = true;
     byId('desk').hidden = false;
     login.reset();
     byId('login-result').textContent = '';
     await loadDashboard();
+    startDashboardPolling();
   } catch (error) {
     const message = error.message || 'Connexion impossible.';
     byId('login-result').textContent = message;
@@ -220,14 +247,13 @@ login.onsubmit = async event => {
 };
 
 document.querySelectorAll('.admin-tabs [data-panel]').forEach(button => {
-  button.onclick = async () => {
+  button.onclick = () => {
     document.querySelectorAll('.admin-tabs [data-panel]').forEach(item => {
       item.removeAttribute('aria-current');
       byId('panel-' + item.dataset.panel).hidden = true;
     });
     button.setAttribute('aria-current', 'page');
     byId('panel-' + button.dataset.panel).hidden = false;
-    if (button.dataset.panel === 'catalog' && !products.length) await loadCatalog();
   };
 });
 
@@ -241,6 +267,11 @@ byId('new-ticket').onclick = () => {
   openTicketEditor();
 };
 byId('new-user').onclick = () => openUserEditor();
+byId('ticket-search').addEventListener('input', renderTickets);
+byId('user-search').addEventListener('input', renderUsers);
+byId('ticket-editor').elements.auto_phase.addEventListener('change', event => {
+  byId('ticket-editor').elements.phase.disabled = event.currentTarget.checked;
+});
 document.querySelectorAll('[data-close]').forEach(button => {
   button.onclick = () => { byId(button.dataset.close).hidden = true; };
 });
@@ -285,65 +316,21 @@ byId('ticket-list').onclick = async event => {
   try {
     await adminApi('/api/admin-tickets.js', {
       method: 'POST',
-      body: JSON.stringify({ ...ticket, phase: nextPhase }),
+      body: JSON.stringify({ ...ticket, phase: nextPhase, auto_phase: false }),
     });
     await loadDashboard();
   } catch (error) { say(error.message, true); button.disabled = false; }
 };
 
-byId('logout').onclick = () => { token = ''; location.reload(); };
-
-const editor = byId('editor');
-function catalogDisplay() {
-  const row = products.find(item => String(item.id) === selectedProduct);
-  if (!row) return;
-  for (const key of ['title', 'description', 'photo', 'ticket_number']) editor.elements[key].value = row[key] || '';
-  byId('heading').textContent = row.title;
-  catalogPreview();
-}
-function catalogPreview() {
-  const fields = editor.elements;
-  byId('previewTitle').textContent = fields.title.value;
-  byId('previewDesc').textContent = fields.description.value;
-  byId('previewTicket').textContent = 'Ticket de démo · ' + fields.ticket_number.value;
-  const image = byId('picture');
-  const url = fields.photo.value.trim();
-  image.hidden = !url.startsWith('https://');
-  if (!image.hidden && image.getAttribute('src') !== url) image.src = url;
-}
-function renderCatalog() {
-  const query = byId('search').value.trim().toLowerCase();
-  const list = byId('list');
-  list.replaceChildren();
-  const matches = products.filter(row => (row.title + ' ' + row.ticket_number).toLowerCase().includes(query));
-  for (const row of matches) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = `${row.title} · Ticket ${row.ticket_number}`;
-    button.setAttribute('aria-pressed', String(String(row.id) === selectedProduct));
-    button.onclick = () => { selectedProduct = String(row.id); catalogDisplay(); renderCatalog(); };
-    list.append(button);
-  }
-  if (!matches.length) list.textContent = 'Aucun produit trouvé.';
-}
-async function loadCatalog() {
-  try {
-    products = await catalogRequest('/rest/v1/demo_products?select=*&order=id', {}, token);
-    if (products.length) selectedProduct = String(products[0].id);
-    catalogDisplay(); renderCatalog();
-  } catch (error) { say(error.message, true); }
-}
-editor.oninput = catalogPreview;
-byId('search').oninput = renderCatalog;
-editor.onsubmit = async event => {
-  event.preventDefault();
-  try {
-    const updated = await catalogRequest('/rest/v1/demo_products?id=eq.' + encodeURIComponent(selectedProduct), {
-      method: 'PATCH', headers: { Prefer: 'return=representation' },
-      body: JSON.stringify(Object.fromEntries(new FormData(editor))),
-    }, token);
-    if (updated.length !== 1) throw new Error('Modification refusée.');
-    Object.assign(products.find(row => String(row.id) === selectedProduct), updated[0]);
-    catalogDisplay(); renderCatalog(); say('Fiche de démonstration enregistrée.');
-  } catch (error) { say(error.message, true); }
+byId('logout').onclick = async () => {
+  try { await fetch('/api/admin-session.js', { method: 'DELETE', credentials: 'same-origin', cache: 'no-store' }); }
+  finally { location.reload(); }
 };
+
+fetch('/api/admin-session.js', { credentials: 'same-origin', cache: 'no-store' }).then(async response => {
+  if (!response.ok) return;
+  byId('entry').hidden = true;
+  byId('desk').hidden = false;
+  await loadDashboard();
+  startDashboardPolling();
+}).catch(() => {});
