@@ -5,24 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#5314e8">
   <title>Administration · Lineberty</title>
-  <link rel="stylesheet" href="/admin.css?v=20261212-admin-2">
+  <link rel="stylesheet" href="/admin.css?v=20261212-admin-3">
 </head>
 <body>
   <header><a class="brand" href="/" aria-label="Lineberty, accueil">li<span>ne</span>berty</a><a href="/">Voir le site ↗</a></header>
   <main>
-    <section id="entry">
-      <form id="login">
-        <small>ESPACE ADMINISTRATEUR</small>
-        <h1>Connexion</h1>
-        <p>Entre le mot de passe administrateur pour gérer les profils et les tickets.</p>
-        <label>Mot de passe administrateur<input name="password" type="password" autocomplete="current-password" required></label>
-        <button>Se connecter</button>
-        <p id="login-result" role="status" aria-live="polite"></p>
-      </form>
+    <section id="entry" hidden>
+      <form id="login" hidden></form>
     </section>
 
     <section id="desk" hidden>
-      <div class="top"><div><small>ADMINISTRATION</small><h1>Lineberty</h1></div><button class="secondary" id="logout" type="button">Déconnexion</button></div>
+      <div class="top"><div><small>ADMINISTRATION</small><h1>Lineberty</h1></div></div>
       <nav class="admin-tabs" aria-label="Gestion">
         <button type="button" data-panel="tickets" aria-current="page">Tickets</button>
         <button type="button" data-panel="users">Utilisateurs</button>
@@ -54,7 +47,7 @@
           <input name="id" type="hidden">
           <div class="field-grid"><label>Nom affiché<input name="name" maxlength="120" required></label><label>E-mail de connexion<input name="email" type="email" maxlength="254" autocomplete="off" required></label></div>
           <div class="field-grid"><label>Téléphone<input name="phone" type="tel" maxlength="40"></label><label>Code pays<input name="country" maxlength="24" value="🇫🇷 +33"></label></div>
-          <label>Mot de passe de connexion<input name="password" type="password" minlength="6" autocomplete="new-password"><small id="password-hint">Au moins 6 caractères. À communiquer au nouvel utilisateur.</small></label>
+          <p class="editor-note">Aucun mot de passe à communiquer. Le profil s’ouvre avec son lien personnel.</p>
           <div class="form-actions"><button>Enregistrer le profil</button><button class="secondary" type="button" data-close="user-editor">Annuler</button></div>
         </form>
         <div id="user-list" class="record-list"></div>
@@ -62,6 +55,7 @@
 
     </section>
   </main>
-  <script src="/admin.js?v=20261212-admin-2"></script>
+  <script src="/admin.js?v=20261212-admin-3"></script>
 </body>
 </html>
+

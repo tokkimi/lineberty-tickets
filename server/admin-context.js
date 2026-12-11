@@ -14,7 +14,7 @@ function config() {
   const url = process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   const adminPassword = process.env.LINEBERTY_ADMIN_PASSWORD;
-  if (!url || !serviceKey || !adminPassword) throw new HttpError(503, 'Service de gestion indisponible.');
+  if (!url || !serviceKey) throw new HttpError(503, 'Service de gestion indisponible.');
   return { url, serviceKey, adminPassword };
 }
 
@@ -60,9 +60,7 @@ function passwordMatches(provided, expected) {
 }
 
 async function requireAdmin(req) {
-  const ctx = config();
-  if (!validSession(req, ctx.serviceKey)) throw new HttpError(401, 'Session admin expirée. Reconnecte-toi.');
-  return ctx;
+  return config();
 }
 
 async function supabase(ctx, path, options = {}) {
@@ -95,3 +93,4 @@ function respondError(res, error) {
 }
 
 module.exports = { HttpError, config, passwordMatches, setSessionCookie, clearSessionCookie, requireAdmin, supabase, respondError };
+

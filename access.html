@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#5314e8">
+  <title>Ouverture du profil · Lineberty</title>
+  <style>body{font:16px system-ui,sans-serif;color:#252238;background:#f7f6fa;margin:0;min-height:100vh;display:grid;place-items:center}.card{background:white;border-radius:16px;padding:28px;max-width:380px;margin:20px;box-shadow:0 8px 30px #27165b18}h1{font-size:22px}p{line-height:1.5}</style>
+</head>
+<body>
+  <main class="card"><h1>Ouverture de votre profil</h1><p id="status" role="status">Connexion en cours…</p></main>
+  <script>
+    (async () => {
+      const status = document.querySelector('#status');
+      const token = new URLSearchParams(location.hash.slice(1)).get('token') || '';
+      history.replaceState(null, '', location.pathname);
+      if (!token) { status.textContent = 'Ce lien ne contient pas de clé de profil.'; return; }
+      try {
+        const response = await fetch('/api/user-access.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', cache: 'no-store', body: JSON.stringify({ token }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Lien non valide.');
+        location.replace('/#profil');
+      } catch (error) { status.textContent = error.message || 'Accès au profil impossible.'; }
+    })();
+  </script>
+</body>
+</html>
+

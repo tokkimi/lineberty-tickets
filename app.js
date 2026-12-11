@@ -1,5 +1,7 @@
 const app = document.querySelector('#app');
 let visitorPoll;
+let profileLinkUser;
+let profileLinkPromise;
 const storageKey = 'quai-demo-ticket';
 const logisticsReasons = ['Alimentaire', 'Non alimentaire', 'Mobilier et ameublement'];
 const garageReasons = ['Réservation et/ou achat de billet sans bon de continuité', 'Paiement avec bon de continuité 1 à 2 pers.', 'Paiement avec bon de continuité 3 pers. et plus', 'My Capricorne : gestion de billet prime', 'Modification de billet', 'Demande d’informations'];
@@ -39,6 +41,15 @@ function visitorSession() {
   try { return JSON.parse(sessionStorage.getItem('lb-user-session') || 'null'); } catch { return null; }
 }
 
+async function loadProfileLinkUser() {
+  if (profileLinkUser) return profileLinkUser;
+  if (!profileLinkPromise) profileLinkPromise = fetch('/api/user-session.js', { credentials: 'same-origin', cache: 'no-store' })
+    .then(async response => response.ok ? (await response.json()).user : null)
+    .catch(() => null)
+    .then(user => { profileLinkUser = user || null; return profileLinkUser; });
+  return profileLinkPromise;
+}
+
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
@@ -59,9 +70,9 @@ function profileRow(icon, label, value, extraClass = '') {
 }
 
 function drawProfile() {
-  const user = visitorSession()?.user;
+  const user = visitorSession()?.user || profileLinkUser;
   if (!user) {
-    app.innerHTML = '<section class="profile-login"><h1>Connexion</h1><p>Connectez-vous pour retrouver votre profil et vos tickets.</p><form id="lb-login"><label>E-mail<input type="email" name="email" value="albaret@gmail.com" autocomplete="username" required></label><label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label><button class="action">Se connecter</button><p id="lb-login-error" role="alert"></p></form></section>';
+    app.innerHTML = '<section class="profile-login"><h1>Profil utilisateur</h1><p>Ouvre le lien personnel qui t’a été envoyé pour accéder à ce profil.</p></section>';
     return;
   }
   const isAlbaret = String(user.email || '').toLowerCase() === 'albaret@gmail.com';
@@ -114,14 +125,18 @@ function drawVisitorTickets(page, tickets) {
 
 async function loadVisitorTickets(page) {
   const session = visitorSession();
-  if (!session?.access_token) {
-    app.innerHTML = '<section class="panel"><h1>Connexion</h1><p>Connectez-vous pour retrouver vos tickets.</p><form id="lb-login"><label>E-mail<input type="email" name="email" value="albaret@gmail.com" autocomplete="username" required></label><label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label><button class="action">Se connecter</button><p id="lb-login-error" role="alert"></p></form></section>';
+  const linkedUser = session?.user || await loadProfileLinkUser();
+  if (!linkedUser) {
+    app.innerHTML = '<section class="panel"><h1>Mes tickets</h1><p>Ouvre le lien personnel de ton profil pour retrouver tes tickets.</p></section>';
     return;
   }
-  const response = await fetch('/api/tickets.js', { headers: { Authorization: 'Bearer ' + session.access_token } });
+  const response = await fetch('/api/tickets.js', { credentials: 'same-origin', headers: session?.access_token ? { Authorization: 'Bearer ' + session.access_token } : {} });
   if (response.status === 401) {
-    sessionStorage.removeItem('lb-user-session');
-    return loadVisitorTickets(page);
+    if (session?.access_token) sessionStorage.removeItem('lb-user-session');
+    profileLinkUser = null;
+    profileLinkPromise = null;
+    app.innerHTML = '<section class="panel"><h1>Mes tickets</h1><p>La session a expiré. Ouvre à nouveau le lien personnel de ton profil.</p></section>';
+    return;
   }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Chargement des tickets impossible.');
@@ -184,6 +199,7 @@ function render(moveFocus = true) {
       completedCard('Disneyland Paris','Pin Trading 28/11','128');
   } else if (page === 'profil') {
     drawProfile();
+    if (!visitorSession()?.user && !profileLinkUser) loadProfileLinkUser().then(user => { if (user && location.hash === '#profil') drawProfile(); });
   } else if (page === 'tickets' || page === 'historique') {
     loadVisitorTickets(page).catch(() => { app.innerHTML = '<p role="alert">Impossible de charger les tickets. Réessaie.</p>'; });
   } else if (page === 'admin') {
@@ -290,7 +306,8 @@ app.addEventListener('click', event => {
     button.disabled = true;
     fetch('/api/tickets.js', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (session?.access_token || '') },
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', ...(session?.access_token ? { Authorization: 'Bearer ' + session.access_token } : {}) },
       body: JSON.stringify({ id: button.dataset.ticketId, validate: true }),
     }).then(async response => {
       const data = await response.json();
@@ -305,6 +322,9 @@ app.addEventListener('click', event => {
   }
   if (button.dataset.action === 'lb-logout') {
     sessionStorage.removeItem('lb-user-session');
+    fetch('/api/user-session.js', { method: 'DELETE', credentials: 'same-origin', cache: 'no-store' }).catch(() => {});
+    profileLinkUser = null;
+    profileLinkPromise = null;
     if (visitorPoll) window.clearInterval(visitorPoll);
     visitorPoll = null;
     if (location.hash === '#profil') render();
@@ -324,7 +344,7 @@ app.addEventListener('click', event => {
     const dialog = button.closest('.lb-cancel-dialog');
     const error = dialog.querySelector('.lb-cancel-error');
     button.disabled = true;
-    fetch('/api/tickets.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (session?.access_token || '') }, body: JSON.stringify({ id: button.dataset.ticketId, cancel: true }) })
+    fetch('/api/tickets.js', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(session?.access_token ? { Authorization: 'Bearer ' + session.access_token } : {}) }, body: JSON.stringify({ id: button.dataset.ticketId, cancel: true }) })
       .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Annulation impossible.'); dialog.close(); await loadVisitorTickets('tickets'); })
       .catch(reason => { button.disabled = false; if (error) error.textContent = reason.message; });
     return;
@@ -457,3 +477,4 @@ render(false);
 if (catalogConnection.url) catalogRequest('/rest/v1/demo_products?select=*').then(rows => {
   products = rows; applyCatalog(location.hash.slice(1));
 }).catch(() => {});
+

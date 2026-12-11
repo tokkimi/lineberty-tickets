@@ -1,17 +1,22 @@
 const phases = new Set(['blue', 'teal', 'green', 'orange', 'valid']);
 const statuses = new Set(['active', 'history']);
 const { syncTicketPhases } = require('../server/ticket-phase');
+const { readProfileSession } = require('../server/profile-session');
 
 async function getUser(req) {
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (!token) return null;
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
-  const response = await fetch(new URL('/auth/v1/user', url), {
-    headers: { apikey: key, Authorization: 'Bearer ' + token },
-    signal: AbortSignal.timeout(8000),
-  });
-  return response.ok ? response.json() : null;
+  if (token && key) {
+    const response = await fetch(new URL('/auth/v1/user', url), {
+      headers: { apikey: key, Authorization: 'Bearer ' + token },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (response.ok) return response.json();
+  }
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  const profileSession = serviceKey && readProfileSession(req, serviceKey);
+  return profileSession ? { id: profileSession.uid, app_metadata: {} } : null;
 }
 
 module.exports = async function tickets(req, res) {
@@ -84,3 +89,4 @@ module.exports = async function tickets(req, res) {
     return res.status(503).json({ error: 'Service temporairement indisponible.' });
   }
 };
+

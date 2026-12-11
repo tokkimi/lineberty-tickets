@@ -1,4 +1,5 @@
 const { HttpError, requireAdmin, supabase, respondError } = require('../server/admin-context');
+const { randomBytes } = require('crypto');
 
 const clean = value => typeof value === 'string' ? value.trim() : '';
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -28,12 +29,12 @@ module.exports = async function adminUsers(req, res) {
 
     if (req.method === 'POST') {
       if (id) throw new HttpError(400, 'Un nouveau profil ne doit pas avoir d’identifiant.');
-      if (password.length < 6 || password.length > 128) throw new HttpError(400, 'Le mot de passe doit contenir entre 6 et 128 caractères.');
+      const generatedPassword = randomBytes(32).toString('base64url');
       const authUser = await supabase(ctx, '/auth/v1/admin/users', {
         method: 'POST',
         body: JSON.stringify({
           email,
-          password,
+          password: generatedPassword,
           email_confirm: true,
           user_metadata: { name, phone, country },
         }),
@@ -67,3 +68,4 @@ module.exports = async function adminUsers(req, res) {
     return respondError(res, error);
   }
 };
+

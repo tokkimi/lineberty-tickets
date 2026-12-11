@@ -153,12 +153,17 @@ function renderUsers() {
     const phone = document.createElement('small');
     phone.textContent = [user.phone, user.country].filter(Boolean).join(' · ');
     detail.append(heading, contact, phone);
+    const access = document.createElement('button');
+    access.type = 'button';
+    access.className = 'secondary edit-record user-access-link';
+    access.dataset.userId = user.id;
+    access.textContent = 'Copier le lien du profil';
     const edit = document.createElement('button');
     edit.type = 'button';
     edit.className = 'secondary edit-record';
     edit.textContent = 'Modifier';
     edit.onclick = () => openUserEditor(user);
-    card.append(detail, edit);
+    card.append(detail, access, edit);
     list.append(card);
   }
 }
@@ -194,9 +199,6 @@ function openUserEditor(user) {
   form.elements.email.value = user?.email || '';
   form.elements.phone.value = user?.phone || '';
   form.elements.country.value = user?.country || '🇫🇷 +33';
-  form.elements.password.value = '';
-  form.elements.password.required = !user;
-  byId('password-hint').textContent = user ? 'Laisse vide pour conserver le mot de passe actuel.' : 'Au moins 6 caractères. À communiquer au nouvel utilisateur.';
   byId('user-heading').textContent = user ? `Modifier ${user.name}` : 'Nouveau profil';
   form.hidden = false;
   form.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -295,15 +297,32 @@ byId('user-editor').onsubmit = async event => {
   event.preventDefault();
   const fields = Object.fromEntries(new FormData(event.currentTarget));
   const editing = Boolean(fields.id);
-  if (!fields.password) delete fields.password;
   try {
     const data = await adminApi('/api/admin-users.js', {
       method: editing ? 'PATCH' : 'POST', body: JSON.stringify(fields),
     });
     byId('user-editor').hidden = true;
     await loadDashboard();
-    say(editing ? `Profil ${data.user.name} modifié.` : `Profil ${data.user.name} créé. E-mail : ${data.user.email}.`);
+    say(editing ? `Profil ${data.user.name} modifié.` : `Profil ${data.user.name} créé. Génère son lien d’accès dans la liste des profils.`);
   } catch (error) { say(error.message, true); }
+};
+
+byId('user-list').onclick = async event => {
+  const button = event.target.closest('.user-access-link');
+  if (!button) return;
+  button.disabled = true;
+  try {
+    const data = await adminApi('/api/admin-user-link.js', { method: 'POST', body: JSON.stringify({ user_id: button.dataset.userId }) });
+    const url = new URL(data.access_path, location.origin).href;
+    try {
+      await navigator.clipboard.writeText(url);
+      say(`Lien d’accès copié pour ${users.find(user => user.id === button.dataset.userId)?.name || 'le profil'}. Garde-le confidentiel.`);
+    } catch {
+      window.prompt('Copie ce lien personnel et transmets-le à l’utilisateur :', url);
+      say('Le nouveau lien personnel est affiché. Il remplace le lien précédent.');
+    }
+  } catch (error) { say(error.message, true); }
+  finally { button.disabled = false; }
 };
 
 byId('ticket-list').onclick = async event => {
@@ -322,7 +341,7 @@ byId('ticket-list').onclick = async event => {
   } catch (error) { say(error.message, true); button.disabled = false; }
 };
 
-byId('logout').onclick = async () => {
+if (byId('logout')) byId('logout').onclick = async () => {
   try { await fetch('/api/admin-session.js', { method: 'DELETE', credentials: 'same-origin', cache: 'no-store' }); }
   finally { location.reload(); }
 };
@@ -334,3 +353,4 @@ fetch('/api/admin-session.js', { credentials: 'same-origin', cache: 'no-store' }
   await loadDashboard();
   startDashboardPolling();
 }).catch(() => {});
+

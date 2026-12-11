@@ -25,6 +25,9 @@ CREATE TABLE IF NOT EXISTS public.lb_tickets (
 ALTER TABLE public.lb_tickets
   ADD COLUMN IF NOT EXISTS auto_phase boolean NOT NULL DEFAULT true;
 
+ALTER TABLE public.lb_profiles
+  ADD COLUMN IF NOT EXISTS profile_access_hash text;
+
 ALTER TABLE public.lb_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.lb_tickets ENABLE ROW LEVEL SECURITY;
 
@@ -53,3 +56,4 @@ EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
 COMMIT;
+
