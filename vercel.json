@@ -1,7 +1,5 @@
 {
-  "functions": {
-    "api/**/*.js": {
-      "maxDuration": 10
-    }
-  }
+  "installCommand": "echo skip",
+  "buildCommand": "mkdir -p out && find . -mindepth 1 -maxdepth 1 ! -name out ! -name .git ! -name node_modules ! -name api ! -name server ! -name package.json ! -name package-lock.json ! -name vercel.json -exec cp -R {} out/ \\;",
+  "outputDirectory": "out"
 }
