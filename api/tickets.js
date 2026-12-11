@@ -70,7 +70,7 @@ module.exports = async function tickets(req, res) {
         patch.validated_at = phase === 'valid' ? new Date().toISOString() : null;
       }
       if (status) patch.status = status;
-      if (!isAdmin) patch.status = 'history';
+      if (!isAdmin && cancel === true) patch.status = 'history';
       const response = await fetch(endpoint, {
         method: 'PATCH',
         headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json', Prefer: 'return=representation' },

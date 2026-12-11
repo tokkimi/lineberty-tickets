@@ -141,7 +141,12 @@ async function loadVisitorTickets(page) {
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Chargement des tickets impossible.');
   drawVisitorTickets(page, data.tickets || []);
-  if (page === 'tickets' && !visitorPoll) visitorPoll = window.setInterval(() => { if (!app.querySelector('.lb-cancel-dialog[open]')) loadVisitorTickets('tickets').catch(() => {}); }, 2500);
+  if (page === 'tickets' && location.hash === '#tickets' && !visitorPoll) {
+    visitorPoll = window.setInterval(() => {
+      if (location.hash !== '#tickets' || app.querySelector('.lb-cancel-dialog[open]')) return;
+      loadVisitorTickets('tickets').catch(() => {});
+    }, 2500);
+  }
 }
 
 async function loadAdminTickets() {
@@ -156,6 +161,10 @@ function dateValue() {
 
 function render(moveFocus = true) {
   const page = location.hash.slice(1) || 'home';
+  if (page !== 'tickets' && visitorPoll) {
+    window.clearInterval(visitorPoll);
+    visitorPoll = null;
+  }
   document.body.dataset.page = page;
   const ticketTabs = document.querySelector('#ticket-tabs');
   ticketTabs.hidden = !['tickets', 'historique'].includes(page);
