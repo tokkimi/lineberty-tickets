@@ -123,21 +123,8 @@ async function loadVisitorTickets(page) {
   if (page === 'tickets' && !visitorPoll) visitorPoll = window.setInterval(() => { if (!app.querySelector('.lb-cancel-dialog[open]')) loadVisitorTickets('tickets').catch(() => {}); }, 2500);
 }
 
-function drawAdminTickets(tickets = []) {
-  const names = [['blue','Bleu · dort'],['teal','Bleu canard · sourit'],['green','Vert · sonne'],['orange','Orange · dort'],['valid','Validé · sonne puis sourit']];
-  app.innerHTML = '<section class="panel"><h1>Administration des tickets</h1><div class="stack">' + tickets.map(ticket => '<article class="card"><b>' + ticket.place + ' · ' + ticket.number + '</b><p>' + ticket.queue + '</p><div class="controls">' + names.map(([phase,label]) => '<button class="secondary" data-admin-phase="' + phase + '" data-ticket-id="' + ticket.id + '">' + label + '</button>').join('') + '</div></article>').join('') + '</div><button class="secondary" data-action="lb-admin-logout">Déconnexion admin</button><p id="lb-admin-status" role="status"></p></section>';
-}
-
 async function loadAdminTickets() {
-  const password = sessionStorage.getItem('lb-admin-password');
-  if (!password) {
-    app.innerHTML = '<section class="panel"><h1>Administration des tickets</h1><form id="lb-admin-login"><label>Mot de passe administrateur<input type="password" name="password" required></label><button class="action">Se connecter</button><p id="lb-admin-error" role="alert"></p></form></section>';
-    return;
-  }
-  const response = await fetch('/api/tickets.js', { headers: { 'X-Admin-Password': password } });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Chargement admin impossible.');
-  drawAdminTickets(data.tickets || []);
+  location.assign('/admin.html');
 }
 
 function dateValue() {
@@ -318,18 +305,6 @@ app.addEventListener('click', event => {
       .catch(reason => { button.disabled = false; if (error) error.textContent = reason.message; });
     return;
   }
-  if (button.dataset.action === 'lb-admin-logout') {
-    sessionStorage.removeItem('lb-admin-password');
-    loadAdminTickets();
-    return;
-  }
-  if (button.dataset.adminPhase) {
-    const password = sessionStorage.getItem('lb-admin-password');
-    fetch('/api/tickets.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password, id: button.dataset.ticketId, phase: button.dataset.adminPhase }) })
-      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error); await loadAdminTickets(); })
-      .catch(error => { const status = document.querySelector('#lb-admin-status'); if (status) status.textContent = error.message; });
-    return;
-  }
   if (button.dataset.action === 'cancel-example') button.parentElement.querySelector('dialog').showModal();
   if (button.dataset.action === 'remove-example') button.closest('article').remove();
   if (button.dataset.rating) {
@@ -393,13 +368,6 @@ app.addEventListener('submit', event => {
     fetch('/api/connexion.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: fields.get('email'), password: fields.get('password') }) })
       .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error); sessionStorage.setItem('lb-user-session', JSON.stringify(data)); await loadVisitorTickets('tickets'); })
       .catch(reason => { if (error) error.textContent = reason.message; });
-    return;
-  }
-  if (event.target.id === 'lb-admin-login') {
-    event.preventDefault();
-    const password = new FormData(event.target).get('password');
-    sessionStorage.setItem('lb-admin-password', password);
-    loadAdminTickets().catch(error => { sessionStorage.removeItem('lb-admin-password'); const target = document.querySelector('#lb-admin-error'); if (target) target.textContent = error.message; });
     return;
   }
   if (event.target.id !== 'booking') return;

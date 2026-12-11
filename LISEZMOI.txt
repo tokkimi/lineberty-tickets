@@ -4,4 +4,6 @@ Les pages publiques restent index.html et tickets.html. La connexion du visiteur
 
 La base utilise public.lb_profiles et public.lb_tickets, avec RLS pour limiter la lecture des tickets à leur propriétaire. Le SQL de création et les données de départ sont dans data/lineberty-schema.sql.
 
+L’espace /admin.html permet aux comptes ayant catalog_role=admin de créer et modifier les profils et les tickets. Les tickets sont attribués à un profil et peuvent être modifiés (texte, numéro, date, heure, couleur/animation et statut). Date et heure sont saisies selon l’heure de Paris. Le site relit les tickets toutes les 2,5 secondes. Un toucher sur l’aperçu animé de la cloche dans la liste admin fait avancer discrètement l’état du ticket.
+
 Déployer le dépôt depuis sa racine sur Vercel avec les variables d'environnement de l'intégration Supabase.

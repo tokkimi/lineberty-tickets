@@ -1,7 +1,74 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catalogue · Administration Lineberty</title><link rel="stylesheet" href="/admin.css"></head><body>
-<header><strong>li<span>ne</span>berty</strong><a href="/">Voir le site ↗</a></header><main>
-<section id="entry"><form id="login"><small>ESPACE ADMINISTRATEUR</small><h1>Connexion</h1><p>Connecte-toi pour gérer les produits et leurs tickets de démonstration.</p><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button>Se connecter</button></form></section>
-<section id="desk" hidden><div class="top"><div><small>ADMINISTRATION</small><h1>Catalogue</h1></div><button class="secondary" id="logout">Déconnexion</button></div>
-<div class="layout"><aside><h2 id="count">Produits</h2><label>Rechercher<input type="search" id="search" placeholder="Titre ou numéro de ticket"></label><div id="list"></div></aside>
-<article><form id="editor"><small>FICHE PRODUIT</small><h2 id="heading"></h2><label>Titre public<input name="title" maxlength="120" required></label><label>Description<textarea name="description" rows="4" maxlength="800"></textarea></label><label>Adresse de la photo<input name="photo" type="url" pattern="https://.+" placeholder="https://…"></label><label>Numéro du ticket de démo<input name="ticket_number" maxlength="16" pattern="[A-Za-z0-9\-]{1,16}" required></label><small>Lettres, chiffres et tirets, jusqu’à 16 caractères.</small>
-<figure><figcaption>Aperçu de la fiche</figcaption><img id="picture" alt="" hidden><b id="previewTitle"></b><p id="previewDesc"></p><mark id="previewTicket"></mark></figure><button>Enregistrer les modifications</button></form></article></div></section><p id="result" role="status" aria-live="polite"></p></main><script src="/catalog.js"></script><script src="/admin.js"></script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5314e8">
+  <title>Administration · Lineberty</title>
+  <link rel="stylesheet" href="/admin.css?v=20261211-admin-1">
+</head>
+<body>
+  <header><a class="brand" href="/" aria-label="Lineberty, accueil">li<span>ne</span>berty</a><a href="/">Voir le site ↗</a></header>
+  <main>
+    <section id="entry">
+      <form id="login">
+        <small>ESPACE ADMINISTRATEUR</small>
+        <h1>Connexion</h1>
+        <p>Gère les profils utilisateurs et leurs tickets.</p>
+        <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
+        <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
+        <button>Se connecter</button>
+        <p id="login-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="desk" hidden>
+      <div class="top"><div><small>ADMINISTRATION</small><h1>Lineberty</h1></div><button class="secondary" id="logout" type="button">Déconnexion</button></div>
+      <nav class="admin-tabs" aria-label="Gestion">
+        <button type="button" data-panel="tickets" aria-current="page">Tickets</button>
+        <button type="button" data-panel="users">Utilisateurs</button>
+        <button type="button" data-panel="catalog">Catalogue démo</button>
+      </nav>
+      <p id="result" role="status" aria-live="polite"></p>
+
+      <section id="panel-tickets" class="admin-panel">
+        <div class="section-heading"><div><small>GESTION EN DIRECT</small><h2>Tickets des profils</h2></div><button type="button" id="new-ticket">+ Ajouter un ticket</button></div>
+        <div id="ticket-list" class="record-list"></div>
+        <form id="ticket-editor" class="editor" hidden>
+          <div class="section-heading"><h3 id="ticket-heading">Nouveau ticket</h3><button class="secondary" type="button" data-close="ticket-editor">Fermer</button></div>
+          <input name="id" type="hidden">
+          <label>Profil utilisateur<select name="owner_id" required></select></label>
+          <div class="field-grid"><label>Numéro de ticket<input name="number" maxlength="16" required></label><label>Lieu<input name="place" maxlength="120" required></label></div>
+          <label>Texte du ticket<input name="queue" maxlength="160" required placeholder="Ex. Pin Trading 05/12"></label>
+          <div class="field-grid"><label>Date (heure de Paris)<input name="date" type="date" required></label><label>Heure (heure de Paris)<input name="time" type="time" required></label></div>
+          <div class="field-grid"><label>Animation et couleur<select name="phase"><option value="blue">Bleu · cloche endormie</option><option value="teal">Bleu canard · cloche souriante</option><option value="green">Vert · cloche qui sonne</option><option value="orange">Orange · cloche endormie</option><option value="valid">Ticket validé</option></select></label><label>Catégorie<select name="status"><option value="active">En cours</option><option value="history">Historique</option></select></label></div>
+          <div class="form-actions"><button>Enregistrer le ticket</button><button class="secondary" type="button" data-close="ticket-editor">Annuler</button></div>
+        </form>
+      </section>
+
+      <section id="panel-users" class="admin-panel" hidden>
+        <div class="section-heading"><div><small>COMPTES CLIENTS</small><h2>Profils utilisateurs</h2></div><button type="button" id="new-user">+ Ajouter un profil</button></div>
+        <form id="user-editor" class="editor" hidden>
+          <div class="section-heading"><h3 id="user-heading">Nouveau profil</h3><button class="secondary" type="button" data-close="user-editor">Fermer</button></div>
+          <input name="id" type="hidden">
+          <div class="field-grid"><label>Nom affiché<input name="name" maxlength="120" required></label><label>E-mail de connexion<input name="email" type="email" maxlength="254" autocomplete="off" required></label></div>
+          <div class="field-grid"><label>Téléphone<input name="phone" type="tel" maxlength="40"></label><label>Code pays<input name="country" maxlength="24" value="🇫🇷 +33"></label></div>
+          <label>Mot de passe de connexion<input name="password" type="password" minlength="6" autocomplete="new-password"><small id="password-hint">Au moins 6 caractères. À communiquer au nouvel utilisateur.</small></label>
+          <div class="form-actions"><button>Enregistrer le profil</button><button class="secondary" type="button" data-close="user-editor">Annuler</button></div>
+        </form>
+        <div id="user-list" class="record-list"></div>
+      </section>
+
+      <section id="panel-catalog" class="admin-panel" hidden>
+        <div class="section-heading"><div><small>CONTENU DE DÉMONSTRATION</small><h2>Catalogue démo</h2></div></div>
+        <div class="catalog-layout">
+          <aside><label>Rechercher<input type="search" id="search" placeholder="Titre ou numéro"></label><div id="list"></div></aside>
+          <article><form id="editor"><small>FICHE PRODUIT</small><h3 id="heading"></h3><label>Titre public<input name="title" maxlength="120" required></label><label>Description<textarea name="description" rows="4" maxlength="800"></textarea></label><label>Adresse de la photo<input name="photo" type="url" pattern="https://.+" placeholder="https://…"></label><label>Numéro du ticket de démo<input name="ticket_number" maxlength="16" pattern="[A-Za-z0-9\-]{1,16}" required></label><figure><figcaption>Aperçu de la fiche</figcaption><img id="picture" alt="" hidden><b id="previewTitle"></b><p id="previewDesc"></p><mark id="previewTicket"></mark></figure><button>Enregistrer les modifications</button></form></article>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="/catalog.js"></script>
+  <script src="/admin.js?v=20261211-admin-1"></script>
+</body>
+</html>
