@@ -28,6 +28,20 @@ ALTER TABLE public.lb_tickets
 ALTER TABLE public.lb_profiles
   ADD COLUMN IF NOT EXISTS profile_access_hash text;
 
+WITH ranked_active AS (
+  SELECT id, row_number() OVER (PARTITION BY owner_id ORDER BY updated_at DESC, appointment_at ASC, id) AS position
+  FROM public.lb_tickets
+  WHERE status = 'active'
+)
+UPDATE public.lb_tickets AS ticket
+SET status = 'history'
+FROM ranked_active
+WHERE ticket.id = ranked_active.id AND ranked_active.position > 1;
+
+CREATE UNIQUE INDEX IF NOT EXISTS lb_tickets_one_active_per_owner
+  ON public.lb_tickets (owner_id)
+  WHERE status = 'active';
+
 ALTER TABLE public.lb_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.lb_tickets ENABLE ROW LEVEL SECURITY;
 

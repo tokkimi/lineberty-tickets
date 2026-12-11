@@ -30,6 +30,7 @@ module.exports = async function adminTickets(req, res) {
     const status = clean(body.status);
     const appointmentAt = typeof body.appointment_at === 'string' ? new Date(body.appointment_at) : null;
     if (!ownerId || !/^[0-9a-f-]{36}$/i.test(ownerId)) throw new HttpError(400, 'Choisis un profil utilisateur.');
+    if (id && id.length > 80) throw new HttpError(400, 'Identifiant de ticket invalide.');
     if (!number || number.length > 16 || !place || place.length > 120 || !queue || queue.length > 160) {
       throw new HttpError(400, 'Complète le numéro, le lieu et le texte du ticket.');
     }
@@ -38,8 +39,13 @@ module.exports = async function adminTickets(req, res) {
 
     const owner = await supabase(ctx, '/rest/v1/lb_profiles?id=eq.' + encodeURIComponent(ownerId) + '&select=id');
     if (!owner?.length) throw new HttpError(400, 'Ce profil utilisateur n’existe plus.');
+    if (id) {
+      const existing = await supabase(ctx, '/rest/v1/lb_tickets?id=eq.' + encodeURIComponent(id) + '&select=id');
+      if (!existing?.length) throw new HttpError(404, 'Ticket introuvable.');
+    }
 
     const now = new Date().toISOString();
+    const targetId = id || 'lb-' + randomUUID();
     let resolvedPhase = phase;
     if (autoPhase) resolvedPhase = phaseAt(appointmentAt.toISOString());
     if (!phases.has(resolvedPhase) || !statuses.has(status)) throw new HttpError(400, 'État de ticket invalide.');
@@ -62,8 +68,15 @@ module.exports = async function adminTickets(req, res) {
       } else payload.validated_at = now;
     } else payload.validated_at = null;
 
+    if (status === 'active') {
+      await supabase(ctx, '/rest/v1/lb_tickets?owner_id=eq.' + encodeURIComponent(ownerId) + '&status=eq.active&id=neq.' + encodeURIComponent(targetId), {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ status: 'history', updated_at: now }),
+      });
+    }
+
     if (id) {
-      if (id.length > 80) throw new HttpError(400, 'Identifiant de ticket invalide.');
       const updated = await supabase(ctx, '/rest/v1/lb_tickets?id=eq.' + encodeURIComponent(id), {
         method: 'PATCH',
         headers: { Prefer: 'return=representation' },
@@ -73,7 +86,7 @@ module.exports = async function adminTickets(req, res) {
       return res.status(200).json({ ticket: updated[0] });
     }
 
-    payload.id = 'lb-' + randomUUID();
+    payload.id = targetId;
     const created = await supabase(ctx, '/rest/v1/lb_tickets', {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
@@ -85,3 +98,4 @@ module.exports = async function adminTickets(req, res) {
     return respondError(res, error);
   }
 };
+
